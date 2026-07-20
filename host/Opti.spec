@@ -5,7 +5,7 @@ a = Analysis(
     ['C:\\path\\to\\SoftTunes\\host\\opti_host.py'],
     pathex=[],
     binaries=[],
-    datas=[('C:\\path\\to\\SoftTunes\\ui\\index.html', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\styles.css', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\app.js', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\suite-boot.js', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\brand-icon.png', 'ui')],
+    datas=[('C:\\path\\to\\SoftTunes\\ui\\index.html', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\styles.css', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\app.js', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\suite-boot.js', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\brand-icon.png', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\logo-opti.png', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\about-portrait.png', 'ui'), ('C:\\path\\to\\SoftTunes\\ui\\legal', 'ui\\legal')],
     hiddenimports=['clr'],
     hookspath=[],
     hooksconfig={},
