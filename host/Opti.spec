@@ -3,7 +3,7 @@
 
 a = Analysis(
     ['C:\\path\\to\\SoftTunes\\host\\opti_host.py'],
-    pathex=[],
+    pathex=['C:\\path\\to\\SoftTunes\\host'],
     binaries=[],
     datas=[('C:\\path\\to\\SoftTunes\\build\\ui_stage', 'ui')],
     hiddenimports=['clr', 'fps_worker', 'presentmon_reader', 'fps_worker_manager', 'fps_overlay'],
