@@ -2,10 +2,10 @@
 
 
 a = Analysis(
-    ['C:\\path\\to\\SoftTunes\\host\\opti_setup.py'],
+    ['C:\\Users\\user\\Documents\\workspace\\Opti\\host\\opti_setup.py'],
     pathex=[],
     binaries=[],
-    datas=[('C:\\path\\to\\SoftTunes\\Opti-dist', 'Opti-dist')],
+    datas=[('C:\\Users\\user\\Documents\\workspace\\Opti\\Opti-dist', 'Opti-dist')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -35,6 +35,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    version='C:\\path\\to\\SoftTunes\\tools\\file_version_info.txt',
-    icon=['C:\\path\\to\\SoftTunes\\logo-opti.ico'],
+    version='C:\\Users\\user\\Documents\\workspace\\Opti\\tools\\file_version_info.txt',
+    icon=['C:\\Users\\user\\Documents\\workspace\\Opti\\logo-opti.ico'],
 )
