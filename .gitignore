@@ -17,3 +17,7 @@ host/build_setup/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Optional local secrets
+.env
+.env.*
