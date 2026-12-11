@@ -13,7 +13,10 @@
   const PAGE_META = I18N_ROOT.PAGE_META || { fr: {}, en: {} };
   const PAGE_ALIASES = I18N_ROOT.PAGE_ALIASES || {};
 
-  const APP_VERSION = "2.0.0";
+  // APP_VERSION is synced from version.json by tools/gen_version_info.py (build).
+  const APP_VERSION = "2.0.7";
+  // Honesty notice is acknowledged once per notice text, not per app version.
+  const HONESTY_VERSION = "2.0.0";
   const OVERLAY_KEY = "opti-fps-overlay";
   const OVERLAY_CFG_KEY = "opti-overlay-config";
   const ADV_KEY = "opti-advanced-mode";
@@ -239,7 +242,7 @@
     if (!gate) return;
     if (!force) {
       try {
-        if (localStorage.getItem(HONESTY_KEY) === APP_VERSION) return;
+        if (localStorage.getItem(HONESTY_KEY) === HONESTY_VERSION) return;
       } catch (_) {}
     }
     gate.hidden = false;
@@ -251,7 +254,7 @@
     if (gate) gate.hidden = true;
     document.body.classList.remove("pcd-confirm-open");
     if (persist) {
-      try { localStorage.setItem(HONESTY_KEY, APP_VERSION); } catch (_) {}
+      try { localStorage.setItem(HONESTY_KEY, HONESTY_VERSION); } catch (_) {}
     }
   }
 
