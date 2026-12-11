@@ -2,7 +2,7 @@
 
 # SoftTunes
 
-Independent **Windows session prep + FPS meter**, **100% free** (**v2.0.4**, product name **SoftTunes**). Not a “+500 FPS booster”.
+Independent **Windows session prep + FPS meter**, **100% free** (**v2.0.5**, product name **SoftTunes**). Not a “+500 FPS booster”.
 
 ![SoftTunes Home — Void Glow](docs/softtunes-v2-accueil.png)
 
@@ -19,9 +19,14 @@ Independent **Windows session prep + FPS meter**, **100% free** (**v2.0.4**, pro
 
 Publisher: Mr-Aurevo-X. SoftTunes is **not** part of the PC Command hub catalog.
 
-> GitHub repo: **`Mr-Aurevo-X/SoftTunes`**. Latest: [v2.0.4](https://github.com/Mr-Aurevo-X/SoftTunes/releases/tag/v2.0.4). Binary: `SoftTunes.exe` (hub-style zip).
+> GitHub repo: **`Mr-Aurevo-X/SoftTunes`**. Latest: [v2.0.5](https://github.com/Mr-Aurevo-X/SoftTunes/releases/tag/v2.0.5). Installer: `SoftTunes-Setup-2.0.5.exe`.
 
-Release zip = **`SoftTunes.exe`** (+ `version.json`) — same shape as `Launch-Hub-*.zip`. No `_internal`, no sources.
+The release is **`SoftTunes-Setup-2.0.5.exe`**: installs without admin rights to `%LOCALAPPDATA%\Programs\SoftTunes\`, Start menu shortcut, uninstall from Settings → Apps. Update: run the newer setup (your settings stay).
+
+### v2.0.5
+
+- Windows installer (Inno Setup) instead of the zip
+- Legal texts: product name fixed (SoftTunes)
 
 ### v2.0.4
 

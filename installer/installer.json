@@ -1,0 +1,20 @@
+{
+  "_comment": "App-local Inno Setup settings (DevTreeTemplates/installer). appId is permanent: never change it. SoftTunes.exe is a PyInstaller onefile with a requireAdministrator manifest (uac_admin): the setup stays per-user (lowest) and the post-install launch is in softtunes-custom.iss (shellexec, so UAC can prompt).",
+  "appName": "SoftTunes",
+  "appId": "AA0C291A-092E-4A24-B931-AB3A99333B68",
+  "exeName": "SoftTunes.exe",
+  "layout": "onefile",
+  "source": "dist/SoftTunes.exe",
+  "icon": "brand-icon.ico",
+  "privileges": "lowest",
+  "url": "https://github.com/Mr-Aurevo-X/SoftTunes",
+  "extraFiles": ["host/SoftTunes.exe.config", "version.json", "LICENSE", "NOTICE"],
+  "licenseFile": "",
+  "desktopIconChecked": false,
+  "runAfterInstall": false,
+  "prerequisites": {
+    "webview2": false
+  },
+  "webview2Bootstrapper": "",
+  "customIss": "installer/softtunes-custom.iss"
+}
