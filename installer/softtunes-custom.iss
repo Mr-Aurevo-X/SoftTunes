@@ -2,6 +2,8 @@
 Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec
 
 [Code]
+// Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // SoftTunes-specific include for the shared app.iss (DevTreeTemplates/installer).
 // - [Run] above replaces the kit's launch entry (runAfterInstall=false in installer.json):
 //   SoftTunes.exe has a requireAdministrator manifest, so it must be started with
