@@ -38,11 +38,29 @@ hiddenimports = [
     "motw_unblock",
     "hub_update",
 ]
+# Keep only what runs on Windows: skip the packages' own PyInstaller hook folders
+# (they import PyInstaller/setuptools/pefile) and pywebview's non-Windows backends.
+_SKIP_SUBMODULES = (
+    "webview.__pyinstaller",
+    "pythonnet._pyinstaller",
+    "webview.platforms.android",
+    "webview.platforms.cocoa",
+    "webview.platforms.gtk",
+    "webview.platforms.qt",
+)
+
+
+def _keep_submodule(name: str) -> bool:
+    return not any(name == s or name.startswith(s + ".") for s in _SKIP_SUBMODULES)
+
+
 for pkg in ("webview", "pythonnet", "clr_loader"):
-    pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
+    pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg, filter_submodules=_keep_submodule)
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
+# collect_all also copies the hook folders' .py files as data: drop them too.
+datas = [d for d in datas if "_pyinstaller" not in d[0].replace("\\", "/")]
 
 a = Analysis(
     [str(spec_dir / "opti_host.py")],
@@ -53,10 +71,16 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[str(spec_dir / "pyi_rth_motw_unblock.py")],
-    excludes=[],
+    # Build tooling must never ship inside the exe.
+    excludes=[
+        "PyInstaller", "setuptools", "pkg_resources", "_distutils_hack",
+        "pefile", "altgraph", "ordlookup", "packaging", "pip",
+    ],
     noarchive=False,
     optimize=0,
 )
+# pywebview's own PyInstaller hook adds the Android bridge .jar: not needed on Windows.
+a.datas = [entry for entry in a.datas if not entry[0].lower().endswith(".jar")]
 pyz = PYZ(a.pure)
 
 exe = EXE(

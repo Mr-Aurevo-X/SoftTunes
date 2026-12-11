@@ -1,0 +1,2 @@
+# Build-only requirements (tools\build_opti.bat).
+pyinstaller>=6.0

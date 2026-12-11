@@ -6,10 +6,17 @@ This software is licensed under the PolyForm Noncommercial License 1.0.0.
 See the LICENSE file for the full terms.
 
 Third-party components bundled in SoftTunes.exe (each under its own upstream license):
-- Python runtime: PSF License Agreement
-- pywebview: BSD 3-Clause License
-- pythonnet and clr_loader: MIT License
+- Python 3.13 runtime: PSF License Agreement; includes OpenSSL (Apache License 2.0) and libffi (MIT License)
+- Microsoft Visual C++ runtime (vcruntime140*.dll): Microsoft redistributable
 - PyInstaller bootloader: GPL 2.0 with the PyInstaller bootloader exception
+- pywebview: BSD 3-Clause License
+- Microsoft WebView2 SDK (Microsoft.Web.WebView2.*.dll, WebView2Loader.dll): Microsoft WebView2 SDK license (BSD-style)
+- bottle: MIT License
+- proxy_tools: MIT License
+- typing_extensions: PSF License 2.0
+- pythonnet and clr_loader: MIT License
+- cffi: MIT-0 License
+- pycparser: BSD 3-Clause License
 - LibreHardwareMonitorLib: Mozilla Public License 2.0, https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 - BlackSharp.Core, DiskInfoToolkit, RAMSPDToolkit (LibreHardwareMonitor dependencies): their upstream licenses
 - HidSharp: Apache License 2.0
