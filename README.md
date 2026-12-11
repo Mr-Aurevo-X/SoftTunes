@@ -2,7 +2,7 @@
 
 # SoftTunes
 
-Préparation de session Windows **indépendante** et **gratuite** (**v2.0.4**, nom produit **SoftTunes**). Ce n’est **pas** un « booster FPS +500 ».
+Préparation de session Windows **indépendante** et **gratuite** (**v2.0.5**, nom produit **SoftTunes**). Ce n’est **pas** un « booster FPS +500 ».
 
 ![SoftTunes Accueil — Void Glow](docs/softtunes-v2-accueil.png)
 
@@ -19,9 +19,14 @@ Préparation de session Windows **indépendante** et **gratuite** (**v2.0.4**, n
 
 Éditeur : Mr-Aurevo-X (copyright). SoftTunes **n’appartient pas** à la suite PC Command.
 
-> Dépôt GitHub : **`Mr-Aurevo-X/SoftTunes`**. Latest : [v2.0.4](https://github.com/Mr-Aurevo-X/SoftTunes/releases/tag/v2.0.4). Binaire : `SoftTunes.exe` (zip comme les hubs).
+> Dépôt GitHub : **`Mr-Aurevo-X/SoftTunes`**. Latest : [v2.0.5](https://github.com/Mr-Aurevo-X/SoftTunes/releases/tag/v2.0.5). Installeur : `SoftTunes-Setup-2.0.5.exe`.
 
-Le zip release = **`SoftTunes.exe`** (+ `version.json`) — même forme que `Launch-Hub-*.zip`. Pas de `_internal`, pas de sources.
+La release = **`SoftTunes-Setup-2.0.5.exe`** : installation sans droits admin dans `%LOCALAPPDATA%\Programs\SoftTunes\`, raccourci menu Démarrer, désinstallation via Paramètres → Applications. Mise à jour : relance le nouveau setup (tes réglages restent).
+
+### v2.0.5
+
+- Installeur Windows (Inno Setup) à la place du zip
+- Textes légaux : nom du produit corrigé (SoftTunes)
 
 ### v2.0.4
 

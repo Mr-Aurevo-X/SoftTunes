@@ -36,4 +36,10 @@ copy /Y "%DISTEXE%" "%ROOT%\SoftTunes.exe" >nul
 echo.
 echo OK onefile: %DISTEXE%
 echo OK SoftTunes-dist: %ROOT%\SoftTunes-dist\SoftTunes.exe
+
+REM Optional: "tools\build_opti.bat setup" also builds dist\SoftTunes-Setup-<version>.exe (Inno Setup 6, DevTreeTemplates/installer)
+if /i "%~1"=="setup" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\installer\Build-Installer.ps1"
+  if errorlevel 1 exit /b 1
+)
 exit /b 0
