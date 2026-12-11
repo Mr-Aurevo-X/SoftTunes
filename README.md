@@ -70,6 +70,7 @@ The version comes from `version.json` (exe version resource and installer). The 
 
 ## Release history
 
+- **v2.0.6**: legal texts resynced (product-neutral Terms, Privacy, notices, Trademark with the SoftTunes name; French license summary); installer kit 1.1.0 (closes only this app's process before upgrade); exe version resource generated from `version.json`; English-only README.
 - **v2.0.5**: Windows installer (Inno Setup) replaces the zip; legal texts use the SoftTunes product name.
 - **v2.0.4**: Discord + crypto tip modal (copy addresses); PayPal / Revolut removed.
 - **v2.0.2**: onefile zip like the hubs (one exe, no `_internal` / `host` / `api` folder).
