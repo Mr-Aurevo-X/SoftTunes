@@ -13,7 +13,6 @@ Contenu
   Lancer.cmd            Lance Opti depuis ce dossier (USB / portable)
   Installer.cmd         Installe sur CE PC (LocalAppData + raccourcis)
   Uninstall.cmd         Retire l'installation LocalAppData + raccourcis
-  OptiSetup.exe         Setup officiel alternatif (si present)
   Install-Prereqs.cmd   WebView2 + VC++ (dossier prereqs\)
   prereqs\              Installateurs Microsoft hors-ligne
   LIREMOI.txt           Ce fichier

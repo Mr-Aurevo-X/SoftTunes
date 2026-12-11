@@ -1,4 +1,6 @@
 @echo off
+REM Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+REM SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 cd /d "%~dp0.."
 set ROOT=%CD%
 set DISTEXE=%ROOT%\dist\SoftTunes.exe
@@ -9,6 +11,10 @@ if not exist "%ROOT%\.venv\Scripts\python.exe" (
 )
 
 "%ROOT%\.venv\Scripts\python" "%ROOT%\tools\minify_js.py"
+
+REM Exe version resource (FileVersion / ProductVersion) from version.json
+"%ROOT%\.venv\Scripts\python" "%ROOT%\tools\gen_version_info.py"
+if errorlevel 1 exit /b 1
 
 call "%ROOT%\tools\download_presentmon.bat"
 if errorlevel 1 exit /b 1
