@@ -1,3 +1,19 @@
+Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+
 Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
 
-Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+This software is licensed under the PolyForm Noncommercial License 1.0.0.
+See the LICENSE file for the full terms.
+
+Third-party components bundled in SoftTunes.exe (each under its own upstream license):
+- Python runtime: PSF License Agreement
+- pywebview: BSD 3-Clause License
+- pythonnet and clr_loader: MIT License
+- PyInstaller bootloader: GPL 2.0 with the PyInstaller bootloader exception
+- LibreHardwareMonitorLib: Mozilla Public License 2.0, https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+- BlackSharp.Core, DiskInfoToolkit, RAMSPDToolkit (LibreHardwareMonitor dependencies): their upstream licenses
+- HidSharp: Apache License 2.0
+- Microsoft .NET libraries (System.*, Microsoft.Bcl.*): MIT License
+- PresentMon (Intel GameTechDev): MIT License, https://github.com/GameTechDev/PresentMon
+- Outfit and JetBrains Mono fonts: SIL Open Font License 1.1
+Microsoft Edge WebView2 Runtime and .NET Framework are provided by Windows and are not redistributed.

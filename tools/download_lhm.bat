@@ -1,4 +1,6 @@
 @echo off
+REM Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+REM SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 setlocal
 cd /d "%~dp0.."
 set BIN=%CD%\tools\bin
