@@ -12,6 +12,7 @@
   "licenseFile": "",
   "desktopIconChecked": false,
   "runAfterInstall": false,
+  "closeRunningApp": true,
   "prerequisites": {
     "webview2": false
   },
