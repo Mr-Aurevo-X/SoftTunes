@@ -1,1 +1,3 @@
+# Runtime requirements of SoftTunes (bundled into SoftTunes.exe).
 pywebview>=5.0
+pythonnet>=3.0

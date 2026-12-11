@@ -5,16 +5,25 @@ cd /d "%~dp0.."
 set ROOT=%CD%
 set DISTEXE=%ROOT%\dist\SoftTunes.exe
 
-if not exist "%ROOT%\.venv\Scripts\python.exe" (
+REM Dedicated build venv (.venv, gitignored): only the runtime requirements + PyInstaller,
+REM so nothing from the global Python ends up in the exe.
+set PY=%ROOT%\.venv\Scripts\python.exe
+if not exist "%PY%" (
   python -m venv "%ROOT%\.venv"
-  "%ROOT%\.venv\Scripts\pip" install -r "%ROOT%\requirements.txt" pyinstaller pythonnet
+  if errorlevel 1 exit /b 1
 )
-
-"%ROOT%\.venv\Scripts\python" "%ROOT%\tools\minify_js.py"
-
-REM Exe version resource (FileVersion / ProductVersion) from version.json
-"%ROOT%\.venv\Scripts\python" "%ROOT%\tools\gen_version_info.py"
+"%PY%" -m pip install --disable-pip-version-check -q -r "%ROOT%\requirements.txt" -r "%ROOT%\requirements-build.txt"
 if errorlevel 1 exit /b 1
+
+REM Repo-local PyInstaller cache (build\ is gitignored): parallel builds of other apps
+REM cannot corrupt the shared %LOCALAPPDATA%\pyinstaller cache.
+set PYINSTALLER_CONFIG_DIR=%ROOT%\build\pyinstaller-cache
+
+REM Exe version resource (FileVersion / ProductVersion) from version.json (also syncs the UI version; must run before minify_js stages ui)
+"%PY%" "%ROOT%\tools\gen_version_info.py"
+if errorlevel 1 exit /b 1
+
+"%PY%" "%ROOT%\tools\minify_js.py"
 
 call "%ROOT%\tools\download_presentmon.bat"
 if errorlevel 1 exit /b 1
@@ -22,7 +31,7 @@ if errorlevel 1 exit /b 1
 call "%ROOT%\tools\download_lhm.bat"
 if errorlevel 1 exit /b 1
 
-"%ROOT%\.venv\Scripts\python" -m PyInstaller --noconfirm --clean ^
+"%PY%" -m PyInstaller --noconfirm --clean ^
   --distpath "%ROOT%\dist" ^
   --workpath "%ROOT%\host\build" ^
   "%ROOT%\host\Opti.spec"

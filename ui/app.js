@@ -14,7 +14,7 @@
   const PAGE_ALIASES = I18N_ROOT.PAGE_ALIASES || {};
 
   // APP_VERSION is synced from version.json by tools/gen_version_info.py (build).
-  const APP_VERSION = "2.0.7";
+  const APP_VERSION = "2.0.8";
   // Honesty notice is acknowledged once per notice text, not per app version.
   const HONESTY_VERSION = "2.0.0";
   const OVERLAY_KEY = "opti-fps-overlay";
