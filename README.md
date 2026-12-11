@@ -34,7 +34,7 @@ Get **`SoftTunes-Setup-<version>.exe`** from the [latest release](https://github
 
 - Installs per user, without admin rights, to `%LOCALAPPDATA%\Programs\SoftTunes\`, with a Start menu shortcut (desktop shortcut optional).
 - Uninstall from Settings → Apps → SoftTunes.
-- Update: run the newer setup over the existing install. Your settings stay.
+- Update: close SoftTunes, then run the newer setup over the existing install. Your settings stay.
 - SoftTunes itself runs elevated (UAC prompt at launch): power plans, services and PresentMon ETW tracing need admin rights.
 - Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime (built into Windows 11), .NET Framework 4.7.2+ for hardware sensors (built into Windows 10 1803+ and Windows 11).
 
@@ -78,7 +78,7 @@ The version comes from `version.json` (exe version resource and installer). The 
 - **v2.0.1**: runtime-only zip; launch from Downloads fixed (pythonnet Mark-of-the-Web crash).
 - **v2.0.0**: Void Glow UI (confirms, update banner, chrome); honest live state for session / NVIDIA (power, PL, Soft OC); About page (legal, local paths, GitHub update opt-out); FPS HUD color presets.
 
-Older notes: `RELEASES.md` and `RELEASE-NOTES-*.md`.
+Release channels: `RELEASES.md`. Older notes: `RELEASE-NOTES-*.md`.
 
 ## Contributing
 
