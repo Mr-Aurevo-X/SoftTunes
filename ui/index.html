@@ -92,7 +92,7 @@
           <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
         </div>
         <p class="privacy-note" id="privacyNote" data-i18n="privacy">—</p>
-        <div class="hub-support" aria-label="Soutien optionnel">
+        <div class="hub-support" aria-label="Soutien optionnel" data-i18n-aria="ariaSupport">
           <p class="hub-support-note" data-i18n="supportNote">Si le boulot te plaît, un café — sinon profite.</p>
           <div class="hub-support-links">
             <button type="button" class="hub-support-btn" data-support="discord" title="Discord">Discord</button>
@@ -220,14 +220,14 @@
               <div class="overlay-row">
                 <label class="field-label" for="selOverlayPreset" data-i18n="overlayPreset">Preset</label>
                 <select id="selOverlayPreset">
-                  <option value="minimal">Minimal</option>
-                  <option value="standard">Standard</option>
-                  <option value="full">Complet</option>
+                  <option value="minimal" data-i18n="optMinimal">Minimal</option>
+                  <option value="standard" data-i18n="optStandard">Standard</option>
+                  <option value="full" data-i18n="optFull">Complet</option>
                 </select>
                 <label class="field-label" for="selOverlayLayout" data-i18n="overlayLayout">Layout</label>
                 <select id="selOverlayLayout">
-                  <option value="line">Ligne</option>
-                  <option value="card">Carte</option>
+                  <option value="line" data-i18n="optLine">Ligne</option>
+                  <option value="card" data-i18n="optCard">Carte</option>
                 </select>
               </div>
               <div class="overlay-row overlay-scale-row">
@@ -304,13 +304,13 @@
               <div id="softPerfStatus" class="muted">—</div>
               <div class="btn-row">
                 <button type="button" class="btn" id="btnSoftPerfOs">OS soft</button>
-                <button type="button" class="btn" id="btnSoftPerfReset">Reset</button>
+                <button type="button" class="btn" id="btnSoftPerfReset" data-i18n="btnReset">Reset</button>
                 <button type="button" class="btn" id="btnPlEco">Eco</button>
                 <button type="button" class="btn" id="btnPlStock">Stock</button>
                 <button type="button" class="btn" id="btnPlPerf">Perf</button>
               </div>
               <div class="switch-row"><input type="checkbox" id="chkHags" /><label for="chkHags">HAGS</label></div>
-              <div class="switch-row"><input type="checkbox" id="chkApplyHags" /><label for="chkApplyHags">HAGS in OS soft</label></div>
+              <div class="switch-row"><input type="checkbox" id="chkApplyHags" /><label for="chkApplyHags" data-i18n="hagsInOsSoft">HAGS in OS soft</label></div>
             </div>
             <div class="panel">
               <div class="panel-head"><h3 data-i18n="softOcTitle">Verrous horloge</h3></div>
@@ -325,8 +325,8 @@
               <div class="panel-head"><h3 data-i18n="afterburnerTitle">Afterburner</h3></div>
               <div id="afterburnerStatus" class="muted">—</div>
               <div class="btn-row">
-                <button type="button" class="btn accent" id="btnOpenAfterburner">Ouvrir</button>
-                <button type="button" class="btn" id="btnAfterburnerDl">Téléchargement</button>
+                <button type="button" class="btn accent" id="btnOpenAfterburner" data-i18n="btnOpen">Ouvrir</button>
+                <button type="button" class="btn" id="btnAfterburnerDl" data-i18n="btnDownload">Téléchargement</button>
               </div>
             </div>
           </div>
@@ -350,10 +350,10 @@
               <div id="amdSoftPerfStatus" class="muted">—</div>
               <div class="btn-row">
                 <button type="button" class="btn accent" id="btnAmdSoftPerfOs" data-i18n="btnAmdOsSoft">OS soft</button>
-                <button type="button" class="btn" id="btnAmdSoftPerfReset">Reset</button>
+                <button type="button" class="btn" id="btnAmdSoftPerfReset" data-i18n="btnReset">Reset</button>
               </div>
               <div class="switch-row"><input type="checkbox" id="chkAmdHags" /><label for="chkAmdHags">HAGS</label></div>
-              <div class="switch-row"><input type="checkbox" id="chkAmdApplyHags" /><label for="chkAmdApplyHags">HAGS in OS soft</label></div>
+              <div class="switch-row"><input type="checkbox" id="chkAmdApplyHags" /><label for="chkAmdApplyHags" data-i18n="hagsInOsSoft">HAGS in OS soft</label></div>
             </div>
             <div class="panel">
               <div class="panel-head"><h3 data-i18n="amdAdrenalinTitle">AMD Software (Adrenalin)</h3></div>
@@ -445,23 +445,23 @@
         <span data-i18n="aboutChkUpdates">Vérifier les nouvelles versions sur GitHub</span>
       </label>
       <p class="about-note" id="aboutUpdateHint" data-i18n="aboutUpdateHintOn">Quand activé : un appel API GitHub au démarrage (lecture seule, pas de téléchargement).</p>
-      <div class="about-repo" aria-label="Dépôt GitHub">
+      <div class="about-repo" aria-label="Dépôt GitHub" data-i18n-aria="ariaRepo">
         <label class="about-repo-label" for="aboutRepoUrl" data-i18n="aboutRepoLabel">Repo GitHub (releases)</label>
         <div class="about-repo-row">
           <input type="text" id="aboutRepoUrl" class="about-repo-input" readonly
             value="https://github.com/Mr-Aurevo-X/SoftTunes" spellcheck="false" />
-          <button type="button" class="btn accent" id="btnCopyRepo" data-i18n="btnCopy" title="Copier l’URL">Copier</button>
+          <button type="button" class="btn accent" id="btnCopyRepo" data-i18n="btnCopy" title="Copier l’URL" data-i18n-title="copyUrlTitle">Copier</button>
         </div>
-        <p class="about-note" id="aboutCopyHint" hidden>Lien copié.</p>
+        <p class="about-note" id="aboutCopyHint" hidden data-i18n="aboutCopyLink">Lien copié.</p>
       </div>
-      <div class="about-paths" id="aboutPaths" aria-label="Chemins locaux">
+      <div class="about-paths" id="aboutPaths" aria-label="Chemins locaux" data-i18n-aria="ariaPaths">
         <p class="about-repo-label" data-i18n="aboutPathsLabel">Chemins locaux (désinstall / ménage)</p>
         <p class="about-note" data-i18n="aboutPathsHint">Identifie clairement quoi supprimer. Les préférences Mr-Aurevo-X sont partagées entre apps.</p>
         <div class="about-paths-list" id="aboutPathsList"></div>
-        <p class="about-note" id="aboutPathCopyHint" hidden>Chemin copié.</p>
+        <p class="about-note" id="aboutPathCopyHint" hidden data-i18n="aboutCopyPath">Chemin copié.</p>
       </div>
       <p class="muted" id="aboutVersion">v2.1.0</p>
-      <div class="about-legal-links" role="group" aria-label="Documents légaux">
+      <div class="about-legal-links" role="group" aria-label="Documents légaux" data-i18n-aria="ariaLegal">
         <button type="button" class="btn ghost" data-doc="terms" data-i18n="legalTerms">CGU</button>
         <button type="button" class="btn ghost" data-doc="privacy" data-i18n="legalPrivacy">Confidentialité</button>
         <button type="button" class="btn ghost" data-doc="mentions" data-i18n="legalMentions">Mentions</button>

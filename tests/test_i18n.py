@@ -95,7 +95,7 @@ class I18nTests(unittest.TestCase):
 
     def test_static_texts_have_both_languages(self) -> None:
         html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
-        keys = set(re.findall(r'data-i18n="([^"]+)"', html))
+        keys = set(re.findall(r'data-i18n(?:-aria|-title|-placeholder)?="([^"]+)"', html))
         self.assertEqual(sorted(keys - set(self.data["fr"])), [])
 
 
