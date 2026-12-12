@@ -65,6 +65,10 @@ def backend_texts() -> set[str]:
     host = (ROOT / "host" / "opti_host.py").read_text(encoding="utf-8")
     for m in re.finditer(r"\"error\": f?\"([^\"]+)\"", host):
         found.add(normalize(m.group(1)))
+    reader = (ROOT / "host" / "presentmon_reader.py").read_text(encoding="utf-8")
+    for pat in (r"_empty\(\s*\"([^\"]+)\"", r"_start_error = \"([^\"]+)\"", r"f?\"(PresentMon [^\"]+)\""):
+        for m in re.finditer(pat, reader):
+            found.add(normalize(m.group(1)))
     bridge = (ROOT / "ui" / "bridge.js").read_text(encoding="utf-8")
     for m in re.finditer(r"new Error\(\s*(?:[^\"`]*\|\|\s*)?[\"`]([^\"`]+)[\"`]", bridge):
         found.add(normalize(m.group(1).replace("${name}", "{}")))

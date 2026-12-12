@@ -455,6 +455,14 @@
   // Messages from the PowerShell backend and the host, which answer in one language:
   // [English, French], each {} a variable part. bridge.js shows them in the UI language.
   const BACKEND_MESSAGES = [
+    ["ETW access denied: run SoftTunes as administrator", "Accès ETW refusé — lancez SoftTunes en admin"],
+    ["PresentMon stopped (code {})", "PresentMon arrêté (code {})"],
+    ["PresentMon not started", "PresentMon non démarré"],
+    ["No window in the foreground", "Aucune fenêtre au premier plan"],
+    ["Launch a game in the foreground", "Lancez un jeu au premier plan"],
+    ["Capture running: waiting for frames from the game", "Capture active — en attente de frames du jeu"],
+    ["Invalid sample", "Échantillon invalide"],
+    ["PresentMon not found (bin/PresentMon-x64.exe)", "PresentMon introuvable (bin/PresentMon-x64.exe)"],
     ["AMD Software (Adrenalin) not found", "AMD Software (Adrenalin) introuvable"],
     ["AMD Software launched", "AMD Software lancé"],
     ["Afterburner launched", "Afterburner lancé"],

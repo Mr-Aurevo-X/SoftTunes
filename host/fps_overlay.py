@@ -122,7 +122,7 @@ class FpsOverlay:
         self._stats = HardwareStatsSampler(root)
         self._drag: tuple[int, int, int, int] | None = None
         self._last_payload: dict[str, Any] = {}
-        self._line_text = "SOFTTUNES  |  -- FPS  |  En attente"
+        self._line_text = "SOFTTUNES  |  -- FPS  |  ..."
         self._line_color_hex = "#f7ff00"
 
     def set_window(self, window: Any) -> None:
@@ -526,7 +526,7 @@ class FpsOverlay:
         if show.get("ram", True) and d.get("ramPct") is not None:
             parts.append(f"RAM {d['ramPct']}%")
         if show.get("app", True):
-            parts.append(str(d.get("app") or d.get("status") or "En attente"))
+            parts.append(str(d.get("app") or d.get("status") or "..."))
         return "\n".join(parts) if layout == "card" else "  |  ".join(parts)
 
     def _render(self, d: dict[str, Any]) -> None:

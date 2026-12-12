@@ -954,7 +954,7 @@
       if (fpsEl) fpsEl.textContent = "—";
       if (ftEl) ftEl.textContent = "—";
       if (appEl) appEl.textContent = d && d.app ? d.app : "—";
-      const err = (d && d.error) || (lang === "en" ? "No FPS sample" : "Pas d'échantillon FPS");
+      const err = (d && d.error && B.trBackend(d.error)) || (lang === "en" ? "No FPS sample" : "Pas d'échantillon FPS");
       const hint = lang === "en" ? ((d && d.hintEn) || "") : ((d && d.hintFr) || "");
       if (st) st.textContent = hint ? `${err} — ${hint}` : err;
       const hintEl = $("#monitorHint");
