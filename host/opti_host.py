@@ -284,10 +284,12 @@ def resolve_suite_language(default: str = "fr") -> str:
 
 class Api(WindowChromeMixin):
     def __init__(self, root: Path, data: Path | None = None) -> None:
-        self.root = root
-        self.data = data or root
-        self.api_ps1 = root / "api" / "Invoke-OptiApi.ps1"
-        self.progress_path = self.data / "logs" / "job-progress.json"
+        # Private on purpose: pywebview exposes to the page every public attribute,
+        # including the methods of a Path (write_text, unlink...).
+        self._root = root
+        self._data = data or root
+        self._api_ps1 = root / "api" / "Invoke-OptiApi.ps1"
+        self._progress_path = self._data / "logs" / "job-progress.json"
         self._job_lock = threading.Lock()
         self._proc_lock = threading.Lock()
         self._job_thread: threading.Thread | None = None
@@ -296,7 +298,7 @@ class Api(WindowChromeMixin):
         self._job_result: dict[str, Any] | None = None
         self._current_proc: subprocess.Popen[str] | None = None
         self._fps = FpsWorkerManager(root)
-        self._overlay = FpsOverlay(self._fps, root, self.data)
+        self._overlay = FpsOverlay(self._fps, root, self._data)
         self._confirm = ConfirmGate(ttl_seconds=90.0)
 
     def prepare_action(self, action: str, payload: dict | None = None) -> dict:
@@ -358,7 +360,7 @@ class Api(WindowChromeMixin):
                 "message": None,
             }
         return check_latest(
-            self.root,
+            self._root,
             source_repo="Mr-Aurevo-X/SoftTunes",
             zip_name="SoftTunes.zip",
         )
@@ -386,7 +388,7 @@ class Api(WindowChromeMixin):
         return set_github_update_check(bool(enabled))
 
     def get_about_local_paths(self) -> dict:
-        return about_local_paths(self.root)
+        return about_local_paths(self._root)
 
     def _kill_current_proc(self) -> None:
         with self._proc_lock:
@@ -425,8 +427,8 @@ class Api(WindowChromeMixin):
                 "error": "Admin required. SoftTunes must run elevated.",
                 "data": {"needsAdmin": True},
             }
-        if not self.api_ps1.is_file():
-            return {"ok": False, "error": f"API introuvable: {self.api_ps1}", "data": None}
+        if not self._api_ps1.is_file():
+            return {"ok": False, "error": f"API introuvable: {self._api_ps1}", "data": None}
 
         req = {"action": action, "payload": payload}
         proc: subprocess.Popen[str] | None = None
@@ -442,10 +444,10 @@ class Api(WindowChromeMixin):
                     "-ExecutionPolicy",
                     "Bypass",
                     "-File",
-                    str(self.api_ps1),
+                    str(self._api_ps1),
                 ],
-                cwd=str(self.root),
-                env=backend_env(self.data),
+                cwd=str(self._root),
+                env=backend_env(self._data),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -481,7 +483,7 @@ class Api(WindowChromeMixin):
         self, percent: int, phase: str, detail: str, done: bool, error: str | None = None
     ) -> None:
         try:
-            self.progress_path.parent.mkdir(parents=True, exist_ok=True)
+            self._progress_path.parent.mkdir(parents=True, exist_ok=True)
             payload = {
                 "percent": percent,
                 "phase": phase,
@@ -490,12 +492,12 @@ class Api(WindowChromeMixin):
                 "error": error,
                 "updatedAt": None,
             }
-            self.progress_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            self._progress_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         except OSError:
             pass
 
     def _read_progress_file(self) -> dict[str, Any]:
-        if not self.progress_path.is_file():
+        if not self._progress_path.is_file():
             return {
                 "percent": 0,
                 "phase": "",
@@ -505,7 +507,7 @@ class Api(WindowChromeMixin):
                 "updatedAt": None,
             }
         try:
-            return json.loads(self.progress_path.read_text(encoding="utf-8"))
+            return json.loads(self._progress_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return {
                 "percent": 0,
@@ -626,9 +628,6 @@ class Api(WindowChromeMixin):
         ok = elevate_self()
         return {"ok": bool(ok), "elevating": bool(ok), "alreadyAdmin": False}
 
-    def attach_overlay(self, window: Any) -> None:
-        self._overlay.set_window(window)
-
     def start_fps_monitor(self) -> dict:
         try:
             return self._fps.acquire()
@@ -738,7 +737,7 @@ def main() -> None:
         js_api=api,
         background_color="#06070c",
     )
-    api.attach_overlay(main_win)
+    api._overlay.set_window(main_win)
     install_ui_guard(main_win, ui_root)
     apply_webview_settings(getattr(webview, "settings", None))
     storage = webview_storage_dir()
