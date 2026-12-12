@@ -15,6 +15,12 @@ STAGE = ROOT / "build" / "ui_stage"
 
 
 def minify(text: str) -> str:
+    # The license header stays: a GPL file keeps its copyright notice, minified or not.
+    header = ""
+    first = re.match(r"\s*(/\*[\s\S]*?\*/)", text)
+    if first and "SPDX-License-Identifier" in first.group(1):
+        header = first.group(1) + "\n"
+        text = text[first.end():]
     text = re.sub(r"/\*[\s\S]*?\*/", "", text)
     lines = []
     for line in text.splitlines():
@@ -23,7 +29,7 @@ def minify(text: str) -> str:
         lines.append(line.rstrip())
     text = "\n".join(lines)
     text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip() + "\n"
+    return header + text.strip() + "\n"
 
 
 def main() -> None:
