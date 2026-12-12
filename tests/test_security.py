@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -202,22 +203,10 @@ class BackendTests(unittest.TestCase):
 class ExposedApiTests(unittest.TestCase):
     """pywebview exposes every public method and walks every public object attribute."""
 
-    EXPECTED = {
-        "cancel_action", "check_latest_release", "copy_crypto_address", "get_about_local_paths",
-        "get_action_progress", "get_action_result", "get_fps_overlay_status", "get_fps_sample",
-        "get_overlay_config", "get_suite_accent", "get_suite_language", "get_suite_settings",
-        "get_update_check_pref", "get_window_bounds", "list_crypto_donations", "open_release_page",
-        "open_support_url", "open_url", "prepare_action", "run", "set_overlay_config",
-        "set_suite_language", "set_update_check_pref", "set_window_bounds", "start_action",
-        "start_fps_monitor", "start_fps_overlay", "stop_fps_monitor", "stop_fps_overlay",
-        "window_close", "window_minimize", "window_start_drag", "window_start_resize",
-        "window_toggle_maximize",
-    }
-
     def test_only_the_page_api_is_exposed(self) -> None:
         api = opti_host.Api(ROOT, Path(tempfile.mkdtemp()))
         exposed = {name for name in dir(api) if not name.startswith("_")}
-        self.assertEqual(exposed, self.EXPECTED)
+        self.assertEqual(exposed, set(webview_guard.PAGE_API))
         for name in exposed:
             self.assertTrue(callable(getattr(api, name)), name)
 
@@ -226,6 +215,95 @@ class ExposedApiTests(unittest.TestCase):
         for action in ("saveProfile", "applyProfile", "removeBloat", "setNetworkTweaks", "setTimer"):
             self.assertIn("inconnue", api.run(action, {})["error"])
             self.assertIn("inconnue", api.prepare_action(action, {})["error"])
+
+
+class _FakeWindow:
+    """What pywebview's js_bridge_call reads from a window, with evaluate_js recorded."""
+
+    def __init__(self, js_api: object) -> None:
+        self._js_api = js_api
+        self._functions: dict = {}
+        self._callbacks: dict = {}
+        self.evaluated: list[str] = []
+        self.done = threading.Event()
+        self.moved: list = []
+
+    def evaluate_js(self, script: str) -> None:
+        self.evaluated.append(script)
+        self.done.set()
+
+    def move(self, *args: object) -> None:
+        self.moved.append(args)
+
+
+class BridgeGuardTests(unittest.TestCase):
+    """pywebview resolves "a.b" with getattr and filters neither "_" nor "__"."""
+
+    REFUSED = (
+        "_api_ps1.write_text", "_ps1_path.write_text", "__class__", "__init__",
+        "run.__globals__", "unknown_method", "pywebviewMoveWindow", "pywebviewEventHandler", "", None,
+    )
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import webview.util as util
+
+        current = util.js_bridge_call
+        cls.original = staticmethod(getattr(current, "__wrapped__", current))
+        cls.patched = webview_guard.install_bridge_guard()
+        cls.util = util
+
+    def _api_with_probe(self) -> tuple[object, Path]:
+        api = opti_host.Api(ROOT, Path(tempfile.mkdtemp()))
+        probe = Path(tempfile.mkdtemp()) / "probe.ps1"
+        probe.write_text("keep", encoding="utf-8")
+        api._api_ps1 = probe  # never the real backend script
+        return api, probe
+
+    def test_without_the_guard_the_page_reaches_private_attributes(self) -> None:
+        api, probe = self._api_with_probe()
+        window = _FakeWindow(api)
+        self.original(window, "_api_ps1.write_text", ["owned"], "1")
+        self.assertTrue(window.done.wait(5))
+        self.assertEqual(probe.read_text(encoding="utf-8"), "owned")
+
+    def test_guard_is_installed_in_pywebview(self) -> None:
+        self.assertIn("webview.util", self.patched)
+        self.assertTrue(webview_guard.bridge_guard_active())
+        self.assertTrue(getattr(self.util.js_bridge_call, "_softtunes_bridge_guard", False))
+
+    def test_backend_imported_later_gets_the_guarded_bridge(self) -> None:
+        source = (Path(self.util.__file__).parent / "platforms" / "edgechromium.py").read_text(encoding="utf-8")
+        self.assertRegex(source, r"from webview\.util import[^\n]*\(?[\s\S]*?js_bridge_call")
+        self.assertNotIn("webview.util.js_bridge_call", source)
+
+    def test_refused_names_never_run(self) -> None:
+        for name in self.REFUSED:
+            with self.subTest(name=name):
+                self.assertFalse(webview_guard.is_allowed_bridge_call(name))
+                api, probe = self._api_with_probe()
+                window = _FakeWindow(api)
+                self.util.js_bridge_call(window, name, ["owned"], "1")
+                self.assertFalse(window.done.wait(0.3))
+                self.assertEqual(window.evaluated, [])
+                self.assertEqual(window.moved, [])
+                self.assertEqual(probe.read_text(encoding="utf-8"), "keep")
+
+    def test_whitelisted_methods_stay_callable(self) -> None:
+        api, _ = self._api_with_probe()
+        for name in sorted(webview_guard.PAGE_API):
+            with self.subTest(name=name):
+                self.assertTrue(webview_guard.is_allowed_bridge_call(name))
+                self.assertTrue(callable(getattr(api, name)))
+        window = _FakeWindow(api)
+        self.util.js_bridge_call(window, "get_suite_language", [], "7")
+        self.assertTrue(window.done.wait(5))
+        self.assertIn('"get_suite_language"', window.evaluated[0])
+        self.assertIn("language", window.evaluated[0])
+
+    def test_pywebview_internal_calls_needed_by_the_app(self) -> None:
+        for name in ("pywebviewAsyncCallback", "pywebviewStateUpdate", "pywebviewStateDelete"):
+            self.assertTrue(webview_guard.is_allowed_bridge_call(name))
 
 
 if __name__ == "__main__":

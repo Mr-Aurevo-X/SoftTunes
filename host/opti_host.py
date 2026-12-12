@@ -32,7 +32,7 @@ from about_support import (
     softtunes_data_dir,
 )
 import shell_open
-from webview_guard import apply_webview_settings, install_ui_guard
+from webview_guard import apply_webview_settings, bridge_guard_active, install_bridge_guard, install_ui_guard
 from window_chrome import WindowChromeMixin, create_tool_window
 from confirm_gate import ConfirmGate
 
@@ -736,6 +736,16 @@ def main() -> None:
     )
     api._overlay.set_window(main_win)
     install_ui_guard(main_win, ui_root)
+    install_bridge_guard()
+
+    def _require_bridge_guard() -> None:
+        # The backend is imported by webview.start; refuse to show the page unguarded.
+        if not bridge_guard_active():
+            install_bridge_guard()
+        if not bridge_guard_active():
+            main_win.destroy()
+
+    main_win.events.before_load += _require_bridge_guard
     apply_webview_settings(getattr(webview, "settings", None))
     storage = webview_storage_dir()
     if storage is not None:
