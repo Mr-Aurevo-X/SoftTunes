@@ -1,15 +1,15 @@
 Mentions légales — SoftTunes
 Produit : SoftTunes
 Éditeur : Mr-Aurevo-X
-Copyright © 2026 Mr-Aurevo-X. Tous droits réservés.
+Copyright (C) 2026 Mr-Aurevo-X
 
-« SoftTunes » désigne la présente application. « Suite Mr-Aurevo-X » désigne l’ensemble des apps du même éditeur. « Mr-Aurevo-X » désigne l’éditeur.
+Logiciel libre sous licence GNU GPL v3.0 ou ultérieure (LICENSE). Fourni « en l'état », sans garantie : vous appliquez chaque réglage système à vos risques.
 
-Chaque outil peut afficher : « © 2026 Mr-Aurevo-X ». Le détail (CGU, confidentialité, licences) est dans À propos.
+Code source et versions officielles : https://github.com/Mr-Aurevo-X/SoftTunes
+Hébergement des versions : GitHub (Microsoft)
 
-Contact / dépôts : organisation GitHub Mr-Aurevo-X
-Hébergement des releases : GitHub (Microsoft)
+Aucune mise à jour automatique et aucun engagement de versions futures.
 
-Logiciel fourni 100 % gratuitement pour un usage non commercial (LICENSE), sans mise à jour automatique et sans engagement de versions futures.
+Soutien facultatif : Discord (navigateur) · dons crypto (copie locale). Un don n'est pas un prix de licence et n'achète ni support, ni mise à jour, ni droit.
 
-Soutien facultatif : Discord (navigateur) · dons crypto (copie locale) — voir README.
+Noms et logos : TRADEMARK.md.

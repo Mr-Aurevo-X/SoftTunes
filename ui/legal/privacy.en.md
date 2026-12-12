@@ -1,30 +1,35 @@
-Privacy Policy / GDPR — SoftTunes
-Publisher: Mr-Aurevo-X · Product: SoftTunes
+# Privacy — SoftTunes
+
+Publisher: Mr-Aurevo-X
+Product: SoftTunes
 Copyright (C) 2026 Mr-Aurevo-X
 
-1. Publisher collection: none
-Mr-Aurevo-X does not collect personal data on its servers. No analytics tracker, no crash-reporting telemetry, no user account, no background data mining.
+## 1. No collection
 
-Because the publisher does not gather, process, store, or transmit personal data to any Mr-Aurevo-X server, GDPR rights that assume a publisher-side filing do not apply. You may uninstall and delete local settings anytime.
+SoftTunes has no server, no account, no analytics and no telemetry. The publisher receives no data from the app.
 
-2. Local-first architecture
-Runs locally on Windows (interface rendered by Microsoft Edge WebView2). Preferences: install folder and/or %LOCALAPPDATA%\Mr-Aurevo-X. Outputs: where you save them.
+## 2. What stays on your computer
 
-Some Mr-Aurevo-X apps use the network for specific features when you use them. The list below covers the whole suite: only the features that SoftTunes actually has apply to it, and its README says which ones.
+- Settings, logs, sessions, the undo journal and the FPS overlay layout: `%LOCALAPPDATA%\SoftTunes`.
+- Shared preferences of the Mr-Aurevo-X apps (accent color, language, update check on or off): `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
+- The key that signs the undo journal: `HKLM\SOFTWARE\SoftTunes` (readable by administrators only).
+- Frame times (PresentMon), hardware sensors (LibreHardwareMonitor) and `nvidia-smi` readings are read locally and are not sent anywhere.
 
-3. Network exceptions (not publisher telemetry)
-- Release notice: compare local version to GitHub Latest (no download).
-- Trad-X: Google Translate via deep_translator — text leaves this PC.
-- Traffic reputation (opt-in): URLhaus / AbuseIPDB (+ VirusTotal / Talos links).
-- NetAdmin / NetMap tests: hosts you type.
-- Accueil metrics: 127.0.0.1 only.
-- Discord button: that operator’s site. Crypto tips: local address copy (no navigation).
+Uninstalling removes the program and that registry key. Your data folder is kept: delete `%LOCALAPPDATA%\SoftTunes` yourself to remove it.
 
-WifiKey shows keys already on the PC; they are not sent to Mr-Aurevo-X. Clipboard / cleanup / uninstall: local paths you confirm.
+## 3. Network
 
-4. Support links
-Opening Discord leaves the app (Discord’s privacy policy). Crypto tips stay local (clipboard copy).
+| When | Where | What is sent |
+|------|-------|--------------|
+| At startup, if the update check is on (About → can be turned off) | `api.github.com` | A request for the latest release of `Mr-Aurevo-X/SoftTunes`, with the user agent `SoftTunes/<version>` |
+| You click a link (Discord, MSI Afterburner, AMD drivers, GitHub) | `discord.com`, `www.msi.com`, `www.amd.com`, `github.com` | Opened in your browser, under that site's privacy policy |
+| You pick a DNS preset | Cloudflare (`1.1.1.1`), Google (`8.8.8.8`) or Quad9 (`9.9.9.9`) | Windows then sends your DNS queries to that provider |
 
-5. Contact
-GitHub: https://github.com/Mr-Aurevo-X
-Discord (optional): https://discord.com/users/406891052516114442
+Crypto addresses are copied to your clipboard; nothing is sent.
+
+Building from source also downloads PresentMon and LibreHardwareMonitor from `github.com` (checked by SHA-256).
+
+## 4. Contact
+
+Issues: https://github.com/Mr-Aurevo-X/SoftTunes/issues
+Security: see `SECURITY.md`.

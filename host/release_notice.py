@@ -80,7 +80,6 @@ def read_local_version(app_dir: Path) -> str | None:
     return None
 
 
-BUILD_ORIGIN = "mr-aurevo-x/softtunes"
 SOURCE_URL = "https://github.com/Mr-Aurevo-X/SoftTunes"
 
 

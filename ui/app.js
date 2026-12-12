@@ -15,6 +15,7 @@
 
   // APP_VERSION is synced from version.json by tools/gen_version_info.py (build).
   const APP_VERSION = "2.0.8";
+  const BUILD_ORIGIN = "mr-aurevo-x/softtunes";
   // Honesty notice is acknowledged once per notice text, not per app version.
   const HONESTY_VERSION = "2.0.0";
   const OVERLAY_KEY = "opti-fps-overlay";
@@ -224,7 +225,7 @@
     Object.keys(legalCache).forEach((k) => { delete legalCache[k]; });
     applyI18n();
     const aboutVer = $("#aboutVersion");
-    if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")}`;
+    if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")} · ${BUILD_ORIGIN}`;
     const meta = (PAGE_META[lang] || PAGE_META.fr)[currentPage];
     if (meta) {
       $("#pageTitle").textContent = meta[0];
@@ -1698,7 +1699,7 @@
 
     btn.addEventListener("click", async () => {
       const aboutVer = $("#aboutVersion");
-      if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")}`;
+      if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")} · ${BUILD_ORIGIN}`;
       await refreshPref();
       await refreshLocalPaths();
       loadLegal("terms").catch(() => {});
@@ -1818,7 +1819,7 @@
     wire();
     maybeShowHonestyGate(false);
     const aboutVer = $("#aboutVersion");
-    if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")}`;
+    if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")} · ${BUILD_ORIGIN}`;
 
     try {
       await run("ping", {});

@@ -1,43 +1,43 @@
-# Conditions générales d’utilisation — SoftTunes
+# Conditions d'utilisation — SoftTunes
 
-Éditeur : Mr-Aurevo-X  
-Produit : SoftTunes  
-Copyright (c) 2026 Mr-Aurevo-X. Tous droits réservés.
-
-Les présentes CGU s’appliquent à **SoftTunes**, édité par Mr-Aurevo-X. Les mêmes conditions sont affichées dans le panneau À propos. Le fichier anglais `LICENSE` (PolyForm Noncommercial 1.0.0) est la licence. Ce document ajoute les règles d’usage. Ce n’est pas une seconde licence.
+Éditeur : Mr-Aurevo-X
+Produit : SoftTunes
+Copyright (C) 2026 Mr-Aurevo-X
 
 ## 1. Licence
 
-Usage **non commercial** gratuit selon `LICENSE`. Revente, encapsulage payant, SaaS payant ou sous-licence : interdits sans accord écrit séparé.
+SoftTunes est un logiciel libre sous licence GNU General Public License v3.0 ou ultérieure (`LICENSE`). Vous pouvez l'utiliser, l'étudier, le modifier et le partager selon cette licence. Ces conditions décrivent le fonctionnement des versions officielles ; elles n'ajoutent aucune restriction à la GPL.
 
-Binaires officiels : page Releases GitHub du dépôt SoftTunes sur https://github.com/Mr-Aurevo-X.
+Code source et versions officielles : https://github.com/Mr-Aurevo-X/SoftTunes (installeur `SoftTunes-Setup-<version>.exe`).
 
-Conserver les mentions de copyright et en-têtes source. Ne pas retirer les textes À propos / légaux.
+Les versions publiées avant 2.1.0 restent sous la PolyForm Noncommercial License 1.0.0 avec laquelle elles ont été publiées.
 
-## 2. Aucune mise à jour garantie
+## 2. Aucune garantie
 
-Le logiciel est livré comme un ensemble **autonome et fonctionnel**. L’éditeur n’a **aucune obligation** de fournir des versions futures, correctifs, adaptations OS ou maintenance. Pas de mise à jour automatique in-app : l’application peut afficher une notification si GitHub Latest est plus récent, avec un lien navigateur vers la release. Une nouvelle version se prend manuellement.
+LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE (sections 15 et 16 de la GPL).
 
-## 3. « En l’état » / « selon disponibilité »
+SoftTunes modifie des réglages de Windows quand vous le lui demandez : mode d'alimentation, mode Jeu et Game Bar, effets visuels, services, programmes au démarrage, serveurs DNS, nettoyage de caches, limites de puissance et d'horloge d'une carte graphique NVIDIA (via `nvidia-smi`). Ces changements peuvent rendre un système plus lent, moins stable, ou empêcher un programme de démarrer. Les résultats dépendent de votre matériel, de vos pilotes et de votre version de Windows ; SoftTunes ne promet aucun gain de FPS. Vous appliquez chaque changement à vos risques. Créez d'abord un point de restauration (SoftTunes le propose) et gardez vos propres sauvegardes.
 
-LE LOGICIEL EST FOURNI **EN L’ÉTAT** ET **SELON DISPONIBILITÉ**, SANS GARANTIE D’AUCUNE SORTE.
+Le journal d'annulation restaure ce que SoftTunes a enregistré avant un changement. Certains changements ne peuvent pas être entièrement annulés (par exemple des programmes fermés pendant une session, ou des fichiers de cache supprimés).
 
-Vous assumez **100 %** du risque lié à l’exécution, la configuration, l’hébergement et l’isolation. Si un tiers modifie le logiciel et redistribue une version cassée ou nuisible, Mr-Aurevo-X n’est pas responsable de ce fork, de cet hébergement, ni de cet usage.
+## 3. Aucune mise à jour garantie
 
-## 4. Responsabilité de l’utilisateur
+L'éditeur n'a aucune obligation de publier de nouvelles versions, des correctifs ou une maintenance. SoftTunes ne télécharge et n'installe jamais rien de lui-même. Si l'option est activée, il signale qu'une version plus récente existe sur GitHub et donne le lien vers sa page. Vous installez vous-même une nouvelle version.
 
-Quand l’application propose une action système destructive, elle vous demande de la confirmer ; ce choix reste le vôtre. Point de restauration / sauvegarde recommandé. Les fonctions réseau ne contactent que les **cibles que vous saisissez** ou les services listés dans `PRIVACY.md`.
+## 4. Droits administrateur
 
-Windows peut afficher « potentiellement dangereux » ou « Windows a protégé votre ordinateur » : les binaires officiels ne sont pas signés Authenticode (pas de certificat éditeur payant). C’est un avertissement de réputation SmartScreen, pas un verdict antivirus. Chaque release indique le SHA-256 de ses fichiers pour vérifier un téléchargement.
+SoftTunes fonctionne en administrateur : la plupart de ses changements en ont besoin, tout comme PresentMon pour lire les temps d'image. Les actions qui modifient le système demandent d'abord une confirmation.
+
+Les versions officielles ne sont pas signées Authenticode. Windows SmartScreen peut afficher un avertissement : c'est un avertissement de réputation, pas un verdict d'antivirus. Chaque version publie le SHA-256 de ses fichiers pour que vous puissiez vérifier un téléchargement.
 
 ## 5. Soutien facultatif
 
-Liens Discord, dons crypto : **volontaires**. Un don n’est pas un prix de licence et n’achète ni support ni mises à jour. Un clic quitte l’application locale.
+Discord et les dons en crypto sont facultatifs. Un don n'est pas un prix de licence : il n'achète ni support, ni mise à jour, ni droit. Une transaction crypto est irréversible, il n'y a donc pas de remboursement. Vérifiez l'adresse et le réseau avant tout envoi.
 
-## 6. Inner-source fermé
+## 6. Contributions
 
-Les dépôts publics sont des **distributions en lecture seule**. Pas de PR, pas d’issues, pas de contributions externes (`CONTRIBUTING.md`).
+Les issues (bugs, idées) sont bienvenues sur GitHub. Les pull requests ne sont pas acceptées. Problème de sécurité : signalement privé, voir `SECURITY.md`.
 
 ## 7. Droit applicable
 
-Droit français. Litiges : tribunaux compétents du domicile de l’éditeur, sous réserve des règles d’ordre public.
+Droit français, sous réserve des règles impératives de votre pays. Rien dans ces conditions ne limite les droits que vous donne la GPL.

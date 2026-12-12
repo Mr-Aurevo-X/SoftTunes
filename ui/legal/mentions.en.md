@@ -3,13 +3,13 @@ Product: SoftTunes
 Publisher: Mr-Aurevo-X
 Copyright (C) 2026 Mr-Aurevo-X
 
-“SoftTunes” means this application. “Mr-Aurevo-X Suite” means the set of apps from the same publisher. “Mr-Aurevo-X” means the publisher.
+Free software under the GNU GPL v3.0 or later (LICENSE). Provided as is, without warranty: you apply every system setting at your own risk.
 
-Each tool may display: “© 2026 Mr-Aurevo-X”. Full legal text lives in About.
-
-Contact / repositories: GitHub organization Mr-Aurevo-X
+Source code and official builds: https://github.com/Mr-Aurevo-X/SoftTunes
 Release hosting: GitHub (Microsoft)
 
-Software is free for non-commercial use (LICENSE), with no automatic updates and no commitment to future versions.
+No automatic updates and no commitment to future versions.
 
-Optional support: Discord (browser) · crypto tips (local copy) — see README.
+Optional support: Discord (browser) · crypto donations (local copy). A donation is not a license fee and buys no support, update or right.
+
+Names and logos: TRADEMARK.md.

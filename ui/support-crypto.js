@@ -12,10 +12,14 @@
     fr: {
       same_as_eth: "même adresse qu’ETH",
       same_as_sol: "même adresse que SOL",
+      no_tag: "sans tag",
+      no_memo: "sans mémo",
     },
     en: {
       same_as_eth: "same address as ETH",
       same_as_sol: "same address as SOL",
+      no_tag: "no tag",
+      no_memo: "no memo",
     },
   };
 
@@ -23,7 +27,7 @@
     fr: {
       title: "Dons crypto",
       blurb:
-        "Tips facultatifs pour l’atelier. Copie l’adresse depuis ce tableau — jamais depuis une capture d’écran.",
+        "Dons facultatifs. Un don n’est pas un prix de licence : il n’achète ni support, ni mise à jour, ni droit. Une transaction crypto est irréversible, il n’y a donc pas de remboursement : vérifiez l’adresse et le réseau avant d’envoyer. Copiez l’adresse depuis ce tableau, jamais depuis une capture d’écran.",
       asset: "Actif",
       network: "Réseau",
       address: "Adresse",
@@ -35,9 +39,9 @@
       btn: "Dons crypto",
     },
     en: {
-      title: "Crypto tips",
+      title: "Crypto donations",
       blurb:
-        "Optional tips for the workshop. Copy the address from this table — never from a screenshot.",
+        "Donations are voluntary. A donation is not a license fee: it buys no support, no update and no right. Crypto transactions cannot be reversed, so there is no refund: check the address and the network before you send. Copy the address from this table, never from a screenshot.",
       asset: "Asset",
       network: "Network",
       address: "Address",
@@ -46,7 +50,7 @@
       copied: "Address copied.",
       fail: "Could not copy.",
       empty: "No addresses available.",
-      btn: "Crypto tips",
+      btn: "Crypto donations",
     },
   };
 
