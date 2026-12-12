@@ -13,7 +13,8 @@ turn that into an admin write elsewhere. So the elevated profile is
 %ProgramData%\\Mr-Aurevo-X\\SoftTunes\\WebView2\\<user SID>. The folders on the
 way are created by SoftTunes with rights that only SYSTEM and administrators
 can change, and are refused if one of them is a link or is owned by anyone
-else. Only the last folder lets the user (for WebView2) write inside it; the
+else; one the user created first (any program can, in %ProgramData%) is taken
+over without following links. Only the last folder lets the user (for WebView2) write inside it; the
 user cannot delete, rename or re-permission it. SoftTunes itself never writes
 or deletes inside it (pywebview's cleanup on close is turned off). Never %TEMP%.
 Same scheme as Dashboard.
@@ -184,8 +185,94 @@ def _create_dir(path: Path, sddl: str) -> None:
         k.LocalFree(sd)
 
 
-def _protected_dir(path: Path, sddl: str, trusted: frozenset[str]) -> None:
-    """Create path if missing, then check it is a plain folder owned by a trusted SID."""
+class _FILETIME(ctypes.Structure):
+    _fields_ = [("lo", wintypes.DWORD), ("hi", wintypes.DWORD)]
+
+
+class _FILE_INFO(ctypes.Structure):
+    _fields_ = [("attrs", wintypes.DWORD), ("created", _FILETIME), ("accessed", _FILETIME),
+                ("written", _FILETIME), ("volume", wintypes.DWORD), ("size_hi", wintypes.DWORD),
+                ("size_lo", wintypes.DWORD), ("links", wintypes.DWORD), ("index_hi", wintypes.DWORD),
+                ("index_lo", wintypes.DWORD)]
+
+
+_SHARE_ALL = 0x7
+_OPEN_EXISTING = 3
+_FLAG_BACKUP_SEMANTICS = 0x02000000
+_FLAG_OPEN_REPARSE_POINT = 0x00200000
+_INVALID_HANDLE = ctypes.c_void_p(-1).value
+_READ_CONTROL = 0x20000
+_WRITE_DAC = 0x40000
+_WRITE_OWNER = 0x80000
+_FILE_READ_ATTRIBUTES = 0x80
+_PROTECTED_DACL_SECURITY_INFORMATION = 0x80000000
+
+
+def _file_api():
+    k = _kernel32()
+    k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                              wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    k.CreateFileW.restype = wintypes.HANDLE
+    k.GetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.POINTER(_FILE_INFO)]
+    return k
+
+
+def take_over_dir(path: Path, sddl: str, user_sid: str, new_owner: str) -> None:
+    """Make a folder the user created (by hand or by a program) an administrators' folder.
+
+    Only a plain folder owned by user_sid, opened without following a link. The new
+    owner and protected rights are set on that handle only (SetKernelObjectSecurity):
+    nothing is propagated to what the folder holds, so a link inside is never followed.
+    Same code as Dashboard (72e811e).
+    """
+    a, k = _advapi32(), _file_api()
+    a.GetSecurityInfo.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p),
+                                  ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+                                  ctypes.POINTER(ctypes.c_void_p)]
+    a.GetSecurityInfo.restype = wintypes.DWORD
+    a.SetKernelObjectSecurity.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.c_void_p]
+    h = k.CreateFileW(str(path), _READ_CONTROL | _WRITE_DAC | _WRITE_OWNER | _FILE_READ_ATTRIBUTES, _SHARE_ALL,
+                      None, _OPEN_EXISTING, _FLAG_BACKUP_SEMANTICS | _FLAG_OPEN_REPARSE_POINT, None)
+    if h in (None, _INVALID_HANDLE):
+        raise ProfileFolderError(f"folder not owned by administrators: {path}")
+    try:
+        info = _FILE_INFO()
+        if not k.GetFileInformationByHandle(h, ctypes.byref(info)) or not info.attrs & _DIRECTORY:
+            raise ProfileFolderError(f"not a folder: {path}")
+        if info.attrs & _REPARSE_POINT:
+            raise ProfileFolderError(f"link refused: {path}")
+        owner, sd = ctypes.c_void_p(), ctypes.c_void_p()
+        if a.GetSecurityInfo(h, _SE_FILE_OBJECT, _OWNER_SECURITY_INFORMATION, ctypes.byref(owner),
+                             None, None, None, ctypes.byref(sd)) != 0:
+            raise ProfileFolderError(f"owner unreadable: {path}")
+        try:
+            current = _sid_string(owner)
+        finally:
+            k.LocalFree(sd)
+        if current != user_sid:
+            raise ProfileFolderError(f"folder not owned by administrators: {path}")
+        new_sd = ctypes.c_void_p()
+        if not a.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                f"O:{new_owner}{sddl}", 1, ctypes.byref(new_sd), None):
+            raise ProfileFolderError("bad security descriptor")
+        try:
+            if not a.SetKernelObjectSecurity(h, _OWNER_SECURITY_INFORMATION | _DACL_SECURITY_INFORMATION
+                                             | _PROTECTED_DACL_SECURITY_INFORMATION, new_sd):
+                raise ProfileFolderError(f"folder not owned by administrators: {path}")
+        finally:
+            k.LocalFree(new_sd)
+    finally:
+        k.CloseHandle(h)
+
+
+def _protected_dir(path: Path, sddl: str, trusted: frozenset[str],
+                   user_sid: str | None = None, new_owner: str = "BA") -> None:
+    """Create path if missing, then check it is a plain folder owned by a trusted SID.
+
+    Any program of the user can create these folders first under %ProgramData%.
+    Such a folder, owned by user_sid, is taken over (take_over_dir); any other
+    owner, or a link, is refused.
+    """
     k = _kernel32()
     if k.GetFileAttributesW(str(path)) == _INVALID_ATTRIBUTES:
         _create_dir(path, sddl)
@@ -194,12 +281,18 @@ def _protected_dir(path: Path, sddl: str, trusted: frozenset[str]) -> None:
         raise ProfileFolderError(f"not a folder: {path}")
     if attrs & _REPARSE_POINT:
         raise ProfileFolderError(f"link refused: {path}")
+    if owner_sid(path) in trusted:
+        return
+    if user_sid is None:
+        raise ProfileFolderError(f"folder not owned by administrators: {path}")
+    take_over_dir(path, sddl, user_sid, new_owner)
     if owner_sid(path) not in trusted:
         raise ProfileFolderError(f"folder not owned by administrators: {path}")
 
 
 def elevated_profile_dir(base: Path | None = None, user_sid: str | None = None,
-                         trusted: frozenset[str] = TRUSTED_OWNERS, parent_sddl: str = PARENT_SDDL) -> Path:
+                         trusted: frozenset[str] = TRUSTED_OWNERS, parent_sddl: str = PARENT_SDDL,
+                         new_owner: str = "BA") -> Path:
     """Profile folder for an elevated SoftTunes (see the module docstring)."""
     base = program_data() if base is None else base
     sid = current_user_sid() if user_sid is None else user_sid
@@ -208,7 +301,7 @@ def elevated_profile_dir(base: Path | None = None, user_sid: str | None = None,
     folder = base
     for part in ("Mr-Aurevo-X", "SoftTunes", "WebView2"):
         folder = folder / part
-        _protected_dir(folder, parent_sddl, trusted)
+        _protected_dir(folder, parent_sddl, trusted, sid, new_owner)
     leaf = folder / sid
-    _protected_dir(leaf, LEAF_SDDL.format(sid=sid), trusted)
+    _protected_dir(leaf, LEAF_SDDL.format(sid=sid), trusted, sid, new_owner)
     return leaf

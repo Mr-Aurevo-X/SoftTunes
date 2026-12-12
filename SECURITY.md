@@ -39,8 +39,11 @@ chose to change, and SmartScreen warnings on the unsigned binaries.
   its own processes, so its profile cannot live there: elevated, it goes to
   `%ProgramData%\Mr-Aurevo-X\SoftTunes\WebView2\<your SID>`. SoftTunes creates
   each folder on the way with rights only SYSTEM and administrators can change
-  and refuses to start if one is a link or is owned by anyone else; only the
-  last one lets your account write inside it, for WebView2. SoftTunes never
+  and refuses to start if one is a link or is owned by anyone else. A folder
+  your own account created there first (any program can, in `%ProgramData%`)
+  is taken over instead: opened without following a link, it gets
+  administrators as owner and the protected rights, on that folder only. Only the last
+  folder lets your account write inside it, for WebView2. SoftTunes never
   writes or deletes inside it (pywebview's cleanup on close is turned off).
   Never `%TEMP%`.
 - The portable zip is for people who cannot use the installer: the folder
