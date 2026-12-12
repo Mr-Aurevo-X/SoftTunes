@@ -3,7 +3,7 @@
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 #Requires -Version 5.1
-# RestorePoint.ps1
+# RestorePoint.ps1 — optional System Restore point before a session
 
 function Enable-OptiSystemRestore {
     try {

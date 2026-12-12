@@ -4,7 +4,7 @@
  * Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
  */
 /**
- * Suite boot helpers: accent + language from Launcher.
+ * Boot helpers: accent and language from the shared Mr-Aurevo-X preferences.
  * Expects pywebview api.get_suite_settings() -> { ok, accent, language }
  * or get_suite_accent / get_suite_language.
  */

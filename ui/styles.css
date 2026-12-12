@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  * Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
  */
-/* Opti — professional gaming optimizer UI (PC Command kit tokens) */
+/* SoftTunes UI (design-kit tokens from vendor/pc-command-kit) */
 :root {
-  /* Aliases for Opti-local selectors; kit sets --bg/--panel/--text/--accent via base.css */
+  /* Aliases for SoftTunes selectors; kit sets --bg/--panel/--text/--accent via base.css */
   --bg0: var(--bg);
   --bg1: var(--panel);
   --bg2: var(--panel2);

@@ -141,7 +141,7 @@
 
   async function runJob(action, payload) {
     if (!api) throw new Error("API host indisponible");
-    // Wait instead of hard-fail if Accueil refresh / scan overlap (avoids freeze + dead clicks).
+    // Wait instead of failing when a Home refresh and a scan overlap.
     if (jobBusy) {
       const waitStart = Date.now();
       while (jobBusy && Date.now() - waitStart < 180000) {

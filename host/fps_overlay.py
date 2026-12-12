@@ -430,7 +430,6 @@ class FpsOverlay:
             text = str(self._line_text or "SOFTTUNES")
             g.DrawString(text, font, brush, text_rect, sf)
 
-            # Rounded neon border
             rad = min(_radius(), rect.Width // 2, rect.Height // 2)
             d = rad * 2
             path = GraphicsPath()
@@ -632,7 +631,6 @@ class FpsOverlay:
             self._host_invoke(create_and_show, sync=False)
             if not ready.wait(timeout=8.0):
                 self._log("enable timeout waiting UI thread")
-                # Last resort: try sync / direct
                 try:
                     self._host_invoke(create_and_show, sync=True)
                     ready.wait(timeout=3.0)

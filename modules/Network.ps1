@@ -3,7 +3,7 @@
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 #Requires -Version 5.1
-# Network.ps1 — DNS presets, flush, light TCP tweaks (opt-in, reversible)
+# Network.ps1 — DNS presets and DNS flush
 
 function Get-OptiDnsPresets {
     $presets = @(

@@ -22,7 +22,6 @@ function Get-OptiCleanupTargets {
         @{ id = 'discord_cache'; name = 'Discord cache'; path = (Join-Path $roaming 'discord\Cache'); risk = 'safe' }
         @{ id = 'temp_user'; name = 'Temp utilisateur'; path = (Join-Path $local 'Temp'); risk = 'safe' }
     )
-    # Extra paths from list
     foreach ($line in @(Get-OptiListLines -RelativeName 'game-cache-paths.txt')) {
         $expanded = [Environment]::ExpandEnvironmentVariables($line)
         if ($expanded) {

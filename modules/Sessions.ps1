@@ -3,7 +3,7 @@
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 #Requires -Version 5.1
-# Sessions.ps1 — journal sessions Opti
+# Sessions.ps1 — session journal
 
 function Get-OptiSessionsDir {
     $dir = Join-Path (Get-OptiDataDir) 'sessions'

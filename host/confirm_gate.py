@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Mr-Aurevo-X
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SoftTunes ConfirmGate (aligned with SecurityHelpers SoT).
+# Two-step confirmation: the page gets a one-time token before a gated action runs.
 from __future__ import annotations
 
 import hashlib
@@ -32,7 +32,6 @@ class ConfirmGate:
                 str(k): ConfirmGate._canonical_payload(payload[k])
                 for k in sorted(payload.keys(), key=lambda x: str(x))
             }
-        # pywebview / Mapping-like objects
         try:
             items = dict(payload)  # type: ignore[arg-type]
             return ConfirmGate._canonical_payload(items)

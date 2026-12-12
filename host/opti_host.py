@@ -43,13 +43,13 @@ def app_dir() -> Path:
     return Path(__file__).resolve().parent.parent
 
 def resource_dir() -> Path:
-    """Bundled runtime (api / modules / bin / ui). Onefile → _MEIPASS."""
+    """Bundled runtime (api / modules / bin / ui): the _internal folder when frozen."""
     if getattr(sys, "frozen", False):
         return Path(getattr(sys, "_MEIPASS", app_dir()))
     return Path(__file__).resolve().parent.parent
 
 def data_dir() -> Path:
-    """Writable user data — never the onefile temp extract."""
+    """Writable user data, under %LOCALAPPDATA%\\SoftTunes."""
     dest = softtunes_data_dir()
     assert_safe_user_path(dest / "logs")
     (dest / "logs").mkdir(parents=True, exist_ok=True)
@@ -165,7 +165,7 @@ SOFT_TUNES_INSTALL_DIR = "SoftTunes"
 _LEGACY_INSTALL_DIRS = ("OptiBy-Mr-Aurevo-X", "Opti")
 HUB_SETTINGS_DIR = "PCCommand"
 
-# Actions that need elevation (HKLM, services, AppX, restore, softperf HAGS, clocks, etc.)
+# Actions that need elevation (HKLM, services, restore point, HAGS, GPU clocks...)
 ADMIN_ACTIONS = frozenset({
     "createRestorePoint",
     "setServices",

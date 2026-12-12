@@ -34,7 +34,6 @@ function Get-OptiStartupItems {
             }
         }
     }
-    # Startup folder
     $startupDir = [Environment]::GetFolderPath('Startup')
     if ($startupDir -and (Test-Path -LiteralPath $startupDir)) {
         Get-ChildItem -LiteralPath $startupDir -File -ErrorAction SilentlyContinue |

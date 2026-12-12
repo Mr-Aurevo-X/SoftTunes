@@ -130,7 +130,7 @@ def _user_desktop_dirs() -> list[Path]:
 
 
 def resolve_softtunes_exe_dir() -> Path | None:
-    """Folder containing SoftTunes.exe when known — never monorepo/clone.
+    """Folder containing SoftTunes.exe when known, never a source checkout.
 
     Frozen: parent of the running exe (Desktop, USB, …).
     """
@@ -262,7 +262,7 @@ def copy_crypto_address(asset_id: str) -> dict[str, Any]:
 
 
 def about_local_paths(app_dir: Path | None = None) -> dict[str, Any]:
-    """Labeled absolute paths for About — never expose monorepo / clone."""
+    """Labeled absolute paths for About (never a source checkout)."""
     _ = app_dir
     entries: list[dict[str, Any]] = []
 

@@ -6,7 +6,7 @@
  * Skips when ?embed=1 / body.pcd-embed (in-hub / embed mode — no iframe required).
  *
  * Resize prefers pointer-driven SetWindowPos (async-bridge safe). WM_NCLBUTTONDOWN
- * alone fails on FormBorderStyle.None / delayed bridge — same as PC Command hub.
+ * alone fails on FormBorderStyle.None / delayed bridge.
  */
 (function () {
   "use strict";
