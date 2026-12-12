@@ -3,7 +3,7 @@ REM Copyright (C) 2026 Mr-Aurevo-X
 REM SPDX-License-Identifier: GPL-3.0-or-later
 cd /d "%~dp0"
 
-REM Prefer project venv (quoted — path has spaces: workspace)
+REM Prefer project venv (quoted: the path may contain spaces)
 if exist "%~dp0host\opti_host.py" if exist "%~dp0.venv\Scripts\python.exe" (
   "%~dp0.venv\Scripts\python.exe" "%~dp0host\opti_host.py"
   exit /b %errorlevel%
