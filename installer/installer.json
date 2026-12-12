@@ -9,7 +9,7 @@
   "privileges": "lowest",
   "url": "https://github.com/Mr-Aurevo-X/SoftTunes",
   "extraFiles": ["host/SoftTunes.exe.config", "version.json", "LICENSE", "NOTICE"],
-  "licenseFile": "",
+  "licenseFile": "LICENSE",
   "desktopIconChecked": false,
   "runAfterInstall": false,
   "closeRunningApp": true,

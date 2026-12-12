@@ -1,6 +1,6 @@
 @echo off
-REM Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-REM SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+REM Copyright (C) 2026 Mr-Aurevo-X
+REM SPDX-License-Identifier: GPL-3.0-or-later
 cd /d "%~dp0"
 powershell -NoProfile -Command "Get-ChildItem -LiteralPath '%~dp0' -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue" >nul 2>&1
 if exist "%~dp0SoftTunes.exe" (

@@ -1,6 +1,6 @@
 @echo off
-REM Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-REM SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+REM Copyright (C) 2026 Mr-Aurevo-X
+REM SPDX-License-Identifier: GPL-3.0-or-later
 cd /d "%~dp0"
 
 REM Prefer project venv (quoted — path has spaces: workspace)

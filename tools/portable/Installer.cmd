@@ -1,6 +1,6 @@
 @echo off
-REM Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-REM SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+REM Copyright (C) 2026 Mr-Aurevo-X
+REM SPDX-License-Identifier: GPL-3.0-or-later
 setlocal
 echo.
 echo  SoftTunes portable installer

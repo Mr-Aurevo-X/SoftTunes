@@ -1,7 +1,7 @@
 Legal notice — SoftTunes
 Product: SoftTunes
 Publisher: Mr-Aurevo-X
-Copyright © 2026 Mr-Aurevo-X. All rights reserved.
+Copyright (C) 2026 Mr-Aurevo-X
 
 “SoftTunes” means this application. “Mr-Aurevo-X Suite” means the set of apps from the same publisher. “Mr-Aurevo-X” means the publisher.
 

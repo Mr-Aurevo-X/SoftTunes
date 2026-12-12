@@ -2,7 +2,7 @@
 
 Publisher: Mr-Aurevo-X  
 Product: SoftTunes  
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+Copyright (C) 2026 Mr-Aurevo-X
 
 These terms apply to **SoftTunes**, published by Mr-Aurevo-X. The same terms are shown in the app's About panel. The English `LICENSE` (PolyForm Noncommercial 1.0.0) is the license grant. These terms add operational rules. They are not a second license.
 

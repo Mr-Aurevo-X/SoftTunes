@@ -1,26 +1,23 @@
-Required Notice: Copyright (c) 2026 Mr-Aurevo-X. https://github.com/Mr-Aurevo-X
+SoftTunes
+Copyright (C) 2026 Mr-Aurevo-X
+https://github.com/Mr-Aurevo-X/SoftTunes
 
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
 
-This software is licensed under the PolyForm Noncommercial License 1.0.0.
-See the LICENSE file for the full terms.
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+SoftTunes changes Windows settings (power plan, Game Mode, services, startup
+items, DNS, NVIDIA power and clock limits). You apply them at your own risk.
 
-Third-party components bundled in SoftTunes.exe (each under its own upstream license):
-- Python 3.13 runtime: PSF License Agreement; includes OpenSSL (Apache License 2.0) and libffi (MIT License)
-- Microsoft Visual C++ runtime (vcruntime140*.dll): Microsoft redistributable
-- PyInstaller bootloader: GPL 2.0 with the PyInstaller bootloader exception
-- pywebview: BSD 3-Clause License
-- Microsoft WebView2 SDK (Microsoft.Web.WebView2.*.dll, WebView2Loader.dll): Microsoft WebView2 SDK license (BSD-style)
-- bottle: MIT License
-- proxy_tools: MIT License
-- typing_extensions: PSF License 2.0
-- pythonnet and clr_loader: MIT License
-- cffi: MIT-0 License
-- pycparser: BSD 3-Clause License
-- LibreHardwareMonitorLib: Mozilla Public License 2.0, https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
-- BlackSharp.Core, DiskInfoToolkit, RAMSPDToolkit (LibreHardwareMonitor dependencies): their upstream licenses
-- HidSharp: Apache License 2.0
-- Microsoft .NET libraries (System.*, Microsoft.Bcl.*): MIT License
-- PresentMon (Intel GameTechDev): MIT License, https://github.com/GameTechDev/PresentMon
-- Outfit and JetBrains Mono fonts: SIL Open Font License 1.1
-Microsoft Edge WebView2 Runtime and .NET Framework are provided by Windows and are not redistributed.
+You should have received a copy of the GNU General Public License along with
+this program (file LICENSE). If not, see <https://www.gnu.org/licenses/>.
+
+Versions published before 2.1.0 stay under the PolyForm Noncommercial
+License 1.0.0 they were released with.
+
+Third-party components and their licenses: THIRD_PARTY_NOTICES.md.
+Names and logos: TRADEMARK.md.

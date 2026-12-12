@@ -1,6 +1,6 @@
 Privacy Policy / GDPR — SoftTunes
 Publisher: Mr-Aurevo-X · Product: SoftTunes
-Copyright © 2026 Mr-Aurevo-X. All rights reserved.
+Copyright (C) 2026 Mr-Aurevo-X
 
 1. Publisher collection: none
 Mr-Aurevo-X does not collect personal data on its servers. No analytics tracker, no crash-reporting telemetry, no user account, no background data mining.
