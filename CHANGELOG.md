@@ -5,7 +5,7 @@
 - License changed to GPL-3.0-or-later. Versions 2.0.8 and earlier stay under the PolyForm Noncommercial License 1.0.0.
 - Installs to Program Files (one folder, nothing unpacked to `%TEMP%`), with the same AppId and data folder. A copy installed per user by an older version is detected: the installer tells you to uninstall it from Settings › Apps (your settings are kept).
 - Undo entries saved by a version before 2.1.0 are no longer replayed: they are unsigned, and the History page now says why (new entries are signed).
-- Security: the elevated host and the PowerShell backend accept only known actions, start system tools from system folders, refuse junctions and links, and expose no host object to the page.
+- Security: the elevated host and the PowerShell backend accept only known actions, start system tools from system folders, refuse junctions and links, and expose no host object to the page: the page can only call a fixed list of methods, and system changes always need a confirmation.
 - Removed features that were no longer reachable or maintained: app debloat, timer resolution, process priority, game profiles, network TCP tweaks.
 - Title bar: the window buttons are no longer covered by the resize edges, maximise follows the real window state, the window keeps its size after a restore, dialogs are centred.
 - Everything visible is in French and English, including backend and FPS capture messages.
