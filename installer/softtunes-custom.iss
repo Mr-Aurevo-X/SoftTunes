@@ -1,3 +1,6 @@
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\webview"
+
 [Registry]
 Root: HKLM64; Subkey: "Software\SoftTunes"; Flags: dontcreatekey uninsdeletekey
 
@@ -5,7 +8,7 @@ Root: HKLM64; Subkey: "Software\SoftTunes"; Flags: dontcreatekey uninsdeletekey
 // Copyright (C) 2026 Mr-Aurevo-X
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SoftTunes-specific include for the shared app.iss.
-// - The WebView2 profile lives in %LOCALAPPDATA%\SoftTunes\WebView2, with the user data.
+// - {app}\webview: WebView2 profile of the elevated app, removed on uninstall.
 // - HKLM\Software\SoftTunes: key that signs the undo journal, removed on uninstall.
 // - .NET Framework 4.7.2+ check: pythonnet (netfx runtime) loads LibreHardwareMonitorLib
 //   for CPU/GPU sensors. Windows 10 1803+ and Windows 11 ship it. Missing = warning only:

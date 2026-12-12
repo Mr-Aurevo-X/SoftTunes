@@ -10,7 +10,7 @@ SoftTunes n'a ni serveur, ni compte, ni statistiques d'usage, ni télémétrie. 
 
 ## 2. Ce qui reste sur votre ordinateur
 
-- Réglages, journaux, sessions, journal d'annulation, disposition de l'overlay FPS et cache WebView2 de la fenêtre : `%LOCALAPPDATA%\SoftTunes`.
+- Réglages, journaux, sessions, journal d'annulation et disposition de l'overlay FPS : `%LOCALAPPDATA%\SoftTunes`.
 - Préférences communes des apps Mr-Aurevo-X (couleur, langue, vérification des mises à jour) : `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
 - La clé qui signe le journal d'annulation : `HKLM\SOFTWARE\SoftTunes` (lisible par les administrateurs seulement).
 - Les temps d'image (PresentMon), les capteurs (LibreHardwareMonitor) et les lectures de `nvidia-smi` sont lus localement et ne sont envoyés nulle part.

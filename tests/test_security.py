@@ -64,26 +64,43 @@ class HostTests(unittest.TestCase):
             ):
                 self.assertEqual(opti_host.ui_dir(), Path(tmp) / "ui")
 
-    def test_webview_profile_is_per_user_in_localappdata(self) -> None:
+    def test_elevated_install_keeps_webview_profile_next_to_the_exe(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            local = Path(tmp) / "Local"
-            with mock.patch.object(opti_host, "softtunes_data_dir", return_value=local / "SoftTunes"):
+            app = Path(tmp) / "Program Files" / "SoftTunes"
+            app.mkdir(parents=True)
+            with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(
+                opti_host, "is_admin", return_value=True
+            ), mock.patch.object(opti_host, "app_dir", return_value=app), mock.patch.object(
+                opti_host, "softtunes_data_dir", side_effect=AssertionError("no user folder when elevated")
+            ):
+                self.assertEqual(opti_host.webview_storage_dir(), app / "webview")
+
+    def test_not_elevated_profile_is_per_user_never_temp(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            local = Path(tmp) / "Local" / "SoftTunes"
+            with mock.patch.object(opti_host, "is_admin", return_value=False), mock.patch.object(
+                opti_host, "softtunes_data_dir", return_value=local
+            ):
                 for frozen in (False, True):
                     with mock.patch.object(sys, "frozen", frozen, create=True):
-                        folder = opti_host.webview_storage_dir()
-                        self.assertEqual(folder, local / "SoftTunes" / "WebView2")
-                        self.assertTrue(folder.is_dir())
-        app = str(opti_host.app_dir()).lower()
-        temp = os.path.abspath(tempfile.gettempdir()).lower()
-        real = str(opti_host.softtunes_data_dir() / "WebView2").lower()
-        self.assertFalse(real.startswith(app))
-        self.assertFalse(real.startswith(temp))
+                        self.assertEqual(opti_host.webview_storage_dir(), local / "WebView2")
+        real = os.path.abspath(str(opti_host.softtunes_data_dir())).lower()
         self.assertTrue(real.startswith(os.path.abspath(os.environ["LOCALAPPDATA"]).lower()))
+        self.assertFalse(real.startswith(os.path.abspath(tempfile.gettempdir()).lower()))
 
     def test_webview_profile_refused_through_a_junction(self) -> None:
-        with mock.patch.object(opti_host, "assert_safe_user_path", side_effect=OSError("junction")):
-            with self.assertRaises(OSError):
-                opti_host.webview_storage_dir()
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / "SoftTunes"
+            target = Path(tmp) / "elsewhere"
+            app.mkdir()
+            target.mkdir()
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(app / "webview"), str(target)], check=True, capture_output=True)
+            with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(
+                opti_host, "is_admin", return_value=True
+            ), mock.patch.object(opti_host, "app_dir", return_value=app):
+                with self.assertRaises(OSError):
+                    opti_host.webview_storage_dir()
+            os.rmdir(app / "webview")
 
     def test_ui_guard_allows_only_ui_files(self) -> None:
         root = ROOT / "ui"

@@ -10,7 +10,7 @@ SoftTunes has no server, no account, no analytics and no telemetry. The publishe
 
 ## 2. What stays on your computer
 
-- Settings, logs, sessions, the undo journal, the FPS overlay layout and the WebView2 cache of the window: `%LOCALAPPDATA%\SoftTunes`.
+- Settings, logs, sessions, the undo journal and the FPS overlay layout: `%LOCALAPPDATA%\SoftTunes`.
 - Shared preferences of the Mr-Aurevo-X apps (accent color, language, update check on or off): `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
 - The key that signs the undo journal: `HKLM\SOFTWARE\SoftTunes` (readable by administrators only).
 - Frame times (PresentMon), hardware sensors (LibreHardwareMonitor) and `nvidia-smi` readings are read locally and are not sent anywhere.

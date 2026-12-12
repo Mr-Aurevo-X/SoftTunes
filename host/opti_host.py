@@ -61,17 +61,35 @@ def ui_dir() -> Path:
 
 
 def webview_storage_dir() -> Path:
-    """WebView2 profile of this user: %LOCALAPPDATA%\\SoftTunes\\WebView2.
+    """WebView2 profile folder. Never %TEMP%.
 
-    Never next to the exe (WebView2 cannot write in Program Files and stops) and
-    never in %TEMP%. Like every admin write in the profile, the path must not go
-    through a junction or link: if it does, SoftTunes does not start.
+    Installed, SoftTunes always runs elevated: the profile stays next to the exe
+    ({app}\\webview in Program Files), which only an admin can change, so an
+    elevated process never writes or deletes WebView2 data in a folder the user
+    can redirect with a junction. Not elevated (run from source), it goes to
+    %LOCALAPPDATA%\\SoftTunes\\WebView2. A reparse point refuses the start.
     """
+    if getattr(sys, "frozen", False) and is_admin():
+        folder = app_dir() / "webview"
+        folder.mkdir(exist_ok=True)
+        if _is_reparse_point(folder) or not os.access(folder, os.W_OK):
+            raise OSError(f"WebView2 folder not usable: {folder}")
+        return folder
     folder = softtunes_data_dir() / "WebView2"
     assert_safe_user_path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     assert_safe_user_path(folder)
+    if _is_reparse_point(folder):
+        raise OSError(f"WebView2 folder is a junction or link: {folder}")
     return folder
+
+
+def _is_reparse_point(path: Path) -> bool:
+    try:
+        attrs = getattr(os.lstat(path), "st_file_attributes", 0)
+    except OSError:
+        return True
+    return path.is_symlink() or bool(attrs & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
 
 
 WEBVIEW2_ENV_OVERRIDES = (
