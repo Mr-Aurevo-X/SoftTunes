@@ -8,14 +8,14 @@ Read-only GitHub Latest check on this product's own repo. Opens a browser link. 
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+import shell_open
 
 _ALLOWED_API_HOSTS = frozenset({"api.github.com"})
 _ALLOWED_RELEASE_HOSTS = frozenset({"github.com", "www.github.com"})
@@ -80,6 +80,21 @@ def read_local_version(app_dir: Path) -> str | None:
     return None
 
 
+BUILD_ORIGIN = "mr-aurevo-x/softtunes"
+SOURCE_URL = "https://github.com/Mr-Aurevo-X/SoftTunes"
+
+
+def user_agent(version: str | None) -> str:
+    v = (version or "").lstrip("vV") or "0"
+    return f"SoftTunes/{v} (+{SOURCE_URL})"
+
+
+def _exe_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+
 def _assert_api_url(url: str) -> None:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https":
@@ -96,48 +111,12 @@ def _api_latest_release(repo: str) -> dict[str, Any]:
     _assert_api_url(url)
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "MrAurevoX-ReleaseNotice",
+        "User-Agent": user_agent(read_local_version(_exe_dir())),
         "X-GitHub-Api-Version": "2022-11-28",
     }
-    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=8) as resp:  # nosec B310
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        # Private SoftTunes → unauthenticated API returns 404. Fall back to gh CLI auth.
-        if exc.code in (401, 403, 404):
-            via_gh = _api_latest_via_gh(repo)
-            if via_gh is not None:
-                return via_gh
-        raise
-
-
-def _api_latest_via_gh(repo: str) -> dict[str, Any] | None:
-    """Use local `gh` auth (works for private Mr-Aurevo-X/SoftTunes)."""
-    creationflags = 0
-    if sys.platform == "win32":
-        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    try:
-        completed = subprocess.run(
-            ["gh", "api", f"repos/{repo}/releases/latest"],
-            capture_output=True,
-            text=True,
-            timeout=12,
-            check=False,
-            creationflags=creationflags,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if completed.returncode != 0 or not (completed.stdout or "").strip():
-        return None
-    try:
-        data = json.loads(completed.stdout)
-    except json.JSONDecodeError:
-        return None
-    return data if isinstance(data, dict) else None
+    with urllib.request.urlopen(req, timeout=8) as resp:  # nosec B310
+        return json.loads(resp.read().decode("utf-8"))
 
 
 def check_latest(
@@ -216,7 +195,7 @@ def open_release_url(url: str) -> dict[str, Any]:
     ):
         return {"ok": False, "error": "release URL rejected"}
     try:
-        os.startfile(raw)  # type: ignore[attr-defined]
+        shell_open.open_url(raw)
         return {"ok": True, "url": raw}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc), "url": raw}

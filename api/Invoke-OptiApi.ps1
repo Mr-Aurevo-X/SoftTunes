@@ -8,10 +8,14 @@
   Pont JSON Opti — lit une requête, appelle les modules, écrit une réponse.
 #>
 [CmdletBinding()]
-param(
-    [Parameter(Mandatory)][string]$InFile,
-    [Parameter(Mandatory)][string]$OutFile
-)
+param()
+
+# The host reads the request from stdin and the response from stdout, never from a
+# temporary file that another program could swap. Modules and executables resolve
+# from system folders only: PATH and PSModulePath can be changed without admin rights.
+$sysDir = [Environment]::SystemDirectory
+$env:PATH = ($sysDir, (Join-Path $sysDir 'Wbem'), (Join-Path $sysDir 'WindowsPowerShell\v1.0')) -join ';'
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
 
 $ErrorActionPreference = 'Stop'
 try {
@@ -21,11 +25,7 @@ try {
 } catch { }
 
 $Global:OptiRoot = Split-Path $PSScriptRoot -Parent
-if ($env:OPTI_DATA_DIR) {
-    $Global:OptiDataDir = $env:OPTI_DATA_DIR
-} else {
-    $Global:OptiDataDir = $Global:OptiRoot
-}
+$Global:OptiDataDir = $null
 $modDir = Join-Path $Global:OptiRoot 'modules'
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 foreach ($modName in @(
@@ -61,15 +61,22 @@ foreach ($modName in @(
 }
 $ErrorActionPreference = 'Continue'
 
+try {
+    $Global:OptiDataDir = Get-OptiDataDir
+} catch {
+    [Console]::Out.Write("`n@@OPTI-RESPONSE@@" + (@{ ok = $false; error = $_.Exception.Message; data = $null } | ConvertTo-Json -Compress) + "`n")
+    exit 1
+}
 $logsDir = Join-Path $Global:OptiDataDir 'logs'
-if (-not (Test-Path $logsDir)) { New-Item -ItemType Directory -Path $logsDir -Force | Out-Null }
+if (-not (Test-Path -LiteralPath $logsDir)) { New-Item -ItemType Directory -Path $logsDir -Force | Out-Null }
 $Global:OptiCurrentLog = Get-OptiSessionLogPath -BaseDir $Global:OptiDataDir
 $Global:OptiProgressPath = Get-OptiProgressPath -BaseDir $Global:OptiDataDir
 
 function Write-ApiResponse {
     param($Obj)
     $json = $Obj | ConvertTo-Json -Depth 14 -Compress
-    [System.IO.File]::WriteAllText($OutFile, $json, [System.Text.UTF8Encoding]::new($false))
+    [Console]::Out.Write("`n@@OPTI-RESPONSE@@" + $json + "`n")
+    [Console]::Out.Flush()
 }
 
 function Ok($data = $null) {
@@ -130,8 +137,8 @@ function Invoke-OptiSessionPreset {
 }
 
 try {
-    if (-not (Test-Path -LiteralPath $InFile)) { Fail "InFile introuvable: $InFile"; exit 1 }
-    $raw = [System.IO.File]::ReadAllText($InFile, [System.Text.Encoding]::UTF8)
+    $raw = [Console]::In.ReadToEnd()
+    if (-not $raw) { Fail 'Requête vide'; exit 1 }
     $req = $raw | ConvertFrom-Json
     $action = [string]$req.action
     $p = $req.payload

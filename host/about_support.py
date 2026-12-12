@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hub_update
+import shell_open
 
 import json
 import os
@@ -27,6 +28,74 @@ HUB_SETTINGS_DIR = "Mr-Aurevo-X"
 
 def localappdata_root() -> Path:
     return Path(os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local"))
+
+
+_FILE_ATTRIBUTE_REPARSE_POINT = 0x400
+
+
+def _is_admin() -> bool:
+    try:
+        import ctypes
+
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except (AttributeError, OSError):
+        return False
+
+
+def user_profile_dir() -> Path | None:
+    """The profile folder of the signed-in account, asked from Windows."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _Guid(ctypes.Structure):
+            _fields_ = [
+                ("d1", wintypes.DWORD),
+                ("d2", wintypes.WORD),
+                ("d3", wintypes.WORD),
+                ("d4", ctypes.c_ubyte * 8),
+            ]
+
+        # FOLDERID_Profile {5E6C858F-0E22-4760-9AFE-EA3317B67173}
+        guid = _Guid(0x5E6C858F, 0x0E22, 0x4760, (ctypes.c_ubyte * 8)(0x9A, 0xFE, 0xEA, 0x33, 0x17, 0xB6, 0x71, 0x73))
+        out = ctypes.c_wchar_p()
+        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(guid), 0, None, ctypes.byref(out)) != 0:
+            return None
+        try:
+            return Path(out.value) if out.value else None
+        finally:
+            ctypes.windll.ole32.CoTaskMemFree(out)
+    except (AttributeError, OSError):
+        return None
+
+
+def assert_safe_user_path(path: Path) -> None:
+    """Refuse an admin write outside the user profile or through a junction or link.
+
+    SoftTunes runs as admin but keeps its data in folders the signed-in user (and any
+    program they run) can change: a junction there must not redirect a write.
+    """
+    if not _is_admin():
+        return
+    profile = user_profile_dir()
+    full = Path(os.path.abspath(path))
+    if profile is None:
+        raise OSError("user profile unknown")
+    try:
+        rel = full.relative_to(Path(os.path.abspath(profile)))
+    except ValueError as exc:
+        raise OSError(f"path outside the user profile: {full}") from exc
+    cur = Path(os.path.abspath(profile))
+    for part in rel.parts:
+        cur = cur / part
+        try:
+            st = os.lstat(cur)
+        except FileNotFoundError:
+            return
+        if getattr(st, "st_file_attributes", 0) & _FILE_ATTRIBUTE_REPARSE_POINT:
+            raise OSError(f"link or junction refused: {cur}")
 
 
 def user_settings_path() -> Path:
@@ -122,6 +191,7 @@ def write_user_settings_merge(patch: dict[str, Any]) -> dict[str, Any]:
     current = read_user_settings()
     current.update(patch or {})
     path = user_settings_path()
+    assert_safe_user_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return current
@@ -174,7 +244,7 @@ def open_support_url(kind: str) -> dict[str, Any]:
     if parsed.scheme != "https" or host not in _ALLOWED_SUPPORT_HOSTS:
         return {"ok": False, "error": "support URL rejected"}
     try:
-        os.startfile(url)  # type: ignore[attr-defined]
+        shell_open.open_url(url)
         return {"ok": True, "kind": key, "url": url}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc), "url": url}

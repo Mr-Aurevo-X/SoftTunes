@@ -36,8 +36,9 @@ function Get-OptiStartupItems {
     }
     # Startup folder
     $startupDir = [Environment]::GetFolderPath('Startup')
-    if ($startupDir -and (Test-Path $startupDir)) {
-        Get-ChildItem -LiteralPath $startupDir -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($startupDir -and (Test-Path -LiteralPath $startupDir)) {
+        Get-ChildItem -LiteralPath $startupDir -File -ErrorAction SilentlyContinue |
+            Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } | ForEach-Object {
             $items += @{
                 Name = $_.BaseName
                 Command = $_.FullName
@@ -50,40 +51,72 @@ function Get-OptiStartupItems {
     return $items
 }
 
+function Get-OptiRunKeyHandle {
+    param([string]$Hive, [bool]$Writable)
+    $root = switch ($Hive) {
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' { [Microsoft.Win32.Registry]::CurrentUser }
+        'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' { [Microsoft.Win32.Registry]::LocalMachine }
+        default { throw "Hive refused: $Hive" }
+    }
+    $key = $root.CreateSubKey('Software\Microsoft\Windows\CurrentVersion\Run', $Writable)
+    if (-not $key) { throw "Run key unavailable: $Hive" }
+    return $key
+}
+
+function Set-OptiRunValue {
+    param([string]$Hive, [string]$Name, [string]$Command)
+    $key = Get-OptiRunKeyHandle -Hive $Hive -Writable $true
+    try { $key.SetValue($Name, $Command, [Microsoft.Win32.RegistryValueKind]::String) } finally { $key.Close() }
+}
+
+function Remove-OptiRunValue {
+    param([string]$Hive, [string]$Name)
+    $key = Get-OptiRunKeyHandle -Hive $Hive -Writable $true
+    try { $key.DeleteValue($Name, $true) } finally { $key.Close() }
+}
+
 function Disable-OptiStartupItems {
+    <#
+      The page only names the entries. Hive, command, file path and protection are
+      read again here, so a request cannot point at another key, value or file.
+    #>
     param(
         [object[]]$Items,
         [string]$LogPath
     )
+    $current = @(Get-OptiStartupItems)
     $disabled = @()
     $skipped = @()
-    foreach ($it in @($Items)) {
-        $name = [string]$it.Name
-        $hive = [string]$it.Hive
+    foreach ($req in @($Items)) {
+        $name = [string]$req.Name
+        $hive = [string]$req.Hive
+        $it = $current | Where-Object { $_.Name -ceq $name -and $_.Hive -eq $hive } | Select-Object -First 1
+        if (-not $it) {
+            $skipped += @{ Name = $name; Reason = 'not found' }
+            continue
+        }
         if ($it.Protected) {
             $skipped += @{ Name = $name; Reason = 'protected' }
             continue
         }
         try {
-            if ($hive -eq 'StartupFolder') {
+            if ($it.Hive -eq 'StartupFolder') {
                 $path = [string]$it.Command
-                if (Test-Path -LiteralPath $path) {
-                    $bak = Join-Path (Get-OptiDataDir) 'startup-disabled'
-                    if (-not (Test-Path $bak)) { New-Item -ItemType Directory -Path $bak -Force | Out-Null }
-                    $destName = [IO.Path]::GetFileName($path)
-                    $destPath = Join-Path $bak $destName
-                    $null = New-OptiUndoSnapshot -Name ("startup-folder-$name") -Data @{
-                        folderFile = $destPath
-                        folderDest = $path
-                        name       = $name
-                    }
-                    Move-Item -LiteralPath $path -Destination $destPath -Force -ErrorAction Stop
-                    $disabled += $name
+                $bak = Join-Path (Get-OptiDataDir) 'startup-disabled'
+                Assert-OptiSafeUserPath -Path $path
+                Assert-OptiSafeUserPath -Path $bak
+                if (-not (Test-Path -LiteralPath $bak)) { New-Item -ItemType Directory -Path $bak -Force | Out-Null }
+                $destPath = Join-Path $bak ([IO.Path]::GetFileName($path))
+                $null = New-OptiUndoSnapshot -Name ("startup-folder-$name") -Data @{
+                    folderFile = $destPath
+                    folderDest = $path
+                    name       = $name
                 }
-            } elseif ($hive -match 'HK') {
-                $cmd = (Get-ItemProperty -Path $hive -Name $name -ErrorAction Stop).$name
-                $null = New-OptiUndoSnapshot -Name ("startup-$name") -Data @{ hive = $hive; name = $name; command = $cmd }
-                Remove-ItemProperty -Path $hive -Name $name -ErrorAction Stop
+                Move-Item -LiteralPath $path -Destination $destPath -Force -ErrorAction Stop
+                $disabled += $name
+            } else {
+                $null = New-OptiUndoSnapshot -Name ("startup-$name") -Data @{ hive = $it.Hive; name = $it.Name; command = $it.Command }
+                Remove-OptiRunValue -Hive $it.Hive -Name $it.Name
                 $disabled += $name
                 Write-OptiLog -Message "Startup disabled: $name" -LogPath $LogPath -Level OK
             }

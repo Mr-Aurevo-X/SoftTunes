@@ -7,29 +7,25 @@
 
 function Get-OptiAfterburnerPath {
     $candidates = @(
-        (Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner\MSIAfterburner.exe')
-        (Join-Path ${env:ProgramFiles} 'MSI Afterburner\MSIAfterburner.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'MSI Afterburner\MSIAfterburner.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'MSI Afterburner\MSIAfterburner.exe')
     )
     foreach ($c in $candidates) {
         if ($c -and (Test-Path -LiteralPath $c)) { return $c }
     }
-    $cmd = Get-Command MSIAfterburner.exe -ErrorAction SilentlyContinue
-    if ($cmd -and $cmd.Source) { return [string]$cmd.Source }
     return $null
 }
 
 function Get-OptiAmdSoftwarePath {
     $candidates = @(
-        (Join-Path ${env:ProgramFiles} 'AMD\CNext\CNext\RadeonSoftware.exe')
-        (Join-Path ${env:ProgramFiles} 'AMD\CNext\CNext\AMDRSServ.exe')
-        (Join-Path ${env:ProgramFiles(x86)} 'AMD\CNext\CNext\RadeonSoftware.exe')
-        (Join-Path ${env:ProgramFiles} 'AMD\CNext\AMDRSServ.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'AMD\CNext\CNext\RadeonSoftware.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'AMD\CNext\CNext\AMDRSServ.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'AMD\CNext\CNext\RadeonSoftware.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'AMD\CNext\AMDRSServ.exe')
     )
     foreach ($c in $candidates) {
         if ($c -and (Test-Path -LiteralPath $c)) { return $c }
     }
-    $cmd = Get-Command RadeonSoftware.exe -ErrorAction SilentlyContinue
-    if ($cmd -and $cmd.Source) { return [string]$cmd.Source }
     return $null
 }
 

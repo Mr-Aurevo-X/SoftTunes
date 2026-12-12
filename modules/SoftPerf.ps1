@@ -67,12 +67,11 @@ function Resolve-OptiPlPreset {
 }
 
 function Get-OptiNvidiaSmiPath {
-    $cmd = Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue
-    if ($cmd -and $cmd.Source) { return [string]$cmd.Source }
+    # Absolute paths from the system, never PATH or %ProgramFiles%: both can be changed
+    # by a program without admin rights, and nvidia-smi runs as admin here.
     $candidates = @(
-        (Join-Path ${env:ProgramFiles} 'NVIDIA Corporation\NVSMI\nvidia-smi.exe')
-        (Join-Path ${env:ProgramFiles(x86)} 'NVIDIA Corporation\NVSMI\nvidia-smi.exe')
-        (Join-Path $env:SystemRoot 'System32\nvidia-smi.exe')
+        (Join-Path ([Environment]::SystemDirectory) 'nvidia-smi.exe')
+        (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'NVIDIA Corporation\NVSMI\nvidia-smi.exe')
     )
     foreach ($c in $candidates) {
         if ($c -and (Test-Path -LiteralPath $c)) { return $c }
@@ -434,7 +433,7 @@ function Set-OptiNvidiaPowerLimit {
 function Reset-OptiSoftPerf {
     param([string]$LogPath)
 
-    $items = @(Get-OptiUndoList | Where-Object { $_.name -like 'softperf*' } | Select-Object -First 1)
+    $items = @(Get-OptiUndoList | Where-Object { $_.valid -and $_.name -like 'softperf*' } | Select-Object -First 1)
     if ($items.Count -gt 0 -and $items[0].id) {
         return (Invoke-OptiUndo -Id ([string]$items[0].id) -LogPath $LogPath)
     }

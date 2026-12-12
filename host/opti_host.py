@@ -10,7 +10,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import threading
 from pathlib import Path
 from typing import Any
@@ -22,6 +21,7 @@ from fps_overlay import FpsOverlay
 from release_notice import check_latest, open_release_url
 from about_support import (
     about_local_paths,
+    assert_safe_user_path,
     get_update_check_pref,
     is_github_update_check_enabled,
     open_support_url as open_support_url_safe,
@@ -31,28 +31,10 @@ from about_support import (
     set_suite_language as write_suite_language,
     softtunes_data_dir,
 )
+import shell_open
+from webview_guard import apply_webview_settings, install_ui_guard
 from window_chrome import WindowChromeMixin, create_tool_window
 from confirm_gate import ConfirmGate
-
-_DENIED_OPEN_EXTS = {
-    ".exe", ".cmd", ".bat", ".ps1", ".vbs", ".msi", ".com", ".scr", ".js", ".jse", ".wsf",
-}
-
-def _safe_open_path(path: str, *, deny_exec: bool = True) -> tuple[Path | None, str]:
-    raw = str(path or "").strip()
-    if not raw:
-        return None, "empty path"
-    if raw.startswith("\\\\"):
-        return None, "UNC rejected"
-    try:
-        p = Path(raw).expanduser().resolve()
-    except OSError:
-        return None, "invalid path"
-    if not p.exists():
-        return None, "path not found"
-    if deny_exec and p.is_file() and p.suffix.lower() in _DENIED_OPEN_EXTS:
-        return None, f"executable extension blocked: {p.suffix.lower()}"
-    return p, ""
 
 def app_dir() -> Path:
     """Folder next to SoftTunes.exe (install / portable location)."""
@@ -69,17 +51,88 @@ def resource_dir() -> Path:
 def data_dir() -> Path:
     """Writable user data — never the onefile temp extract."""
     dest = softtunes_data_dir()
+    assert_safe_user_path(dest / "logs")
     (dest / "logs").mkdir(parents=True, exist_ok=True)
     return dest
 
 def ui_dir() -> Path:
-    external = app_dir() / "ui"
-    if (external / "index.html").is_file():
-        return external
-    bundled = resource_dir() / "ui"
-    if (bundled / "index.html").is_file():
-        return bundled
-    return Path(__file__).resolve().parent.parent / "ui"
+    """The page that gets the admin bridge: only the bundled copy once built."""
+    return resource_dir() / "ui"
+
+
+def webview_storage_dir() -> Path | None:
+    """WebView2 profile folder for the elevated exe, or None for pywebview's default.
+
+    By default the profile goes to %TEMP%, which programs without admin rights can
+    write to, while the WebView2 processes of an elevated SoftTunes run as admin.
+    Installed in Program Files, the exe keeps it in its own folder, where only an
+    admin can write.
+    """
+    if not getattr(sys, "frozen", False) or not is_admin():
+        return None
+    folder = app_dir() / "webview"
+    try:
+        folder.mkdir(exist_ok=True)
+    except OSError:
+        return None
+    if folder.is_symlink() or not os.access(folder, os.W_OK):
+        return None
+    return folder
+
+
+WEBVIEW2_ENV_OVERRIDES = (
+    "WEBVIEW2_BROWSER_EXECUTABLE_FOLDER",
+    "WEBVIEW2_USER_DATA_FOLDER",
+    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+    "WEBVIEW2_RELEASE_CHANNEL_PREFERENCE",
+    "WEBVIEW2_PIPE_FOR_SCRIPT_DEBUGGER",
+    "WEBVIEW2_WAIT_FOR_SCRIPT_DEBUGGER",
+)
+
+
+def drop_webview2_overrides(env: dict[str, str]) -> list[str]:
+    """Remove the WebView2 variables a standard program could set for the elevated UI.
+
+    They pick the browser executable, its profile folder or debugging switches, and
+    the elevated process inherits them from the user's environment.
+    """
+    dropped = [name for name in WEBVIEW2_ENV_OVERRIDES if name in env]
+    for name in dropped:
+        env.pop(name, None)
+    return dropped
+
+
+def powershell_exe() -> str:
+    """Windows PowerShell 5.1 by its system path, never resolved through PATH."""
+    return str(shell_open.system_dir() / "WindowsPowerShell" / "v1.0" / "powershell.exe")
+
+
+def backend_env(data: Path) -> dict[str, str]:
+    """Environment for the elevated PowerShell backend."""
+    env = os.environ.copy()
+    drop_webview2_overrides(env)
+    sys_dir = shell_open.system_dir()
+    env["PATH"] = os.pathsep.join(
+        str(p) for p in (sys_dir, sys_dir / "Wbem", sys_dir / "WindowsPowerShell" / "v1.0")
+    )
+    env["PSModulePath"] = str(sys_dir / "WindowsPowerShell" / "v1.0" / "Modules")
+    env["OPTI_DATA_DIR"] = str(data)
+    return env
+
+
+RESPONSE_MARK = "@@OPTI-RESPONSE@@"
+
+
+def parse_backend_output(stdout: str) -> dict | None:
+    """Last response line written by Invoke-OptiApi.ps1, or None."""
+    for line in reversed((stdout or "").splitlines()):
+        if line.startswith(RESPONSE_MARK):
+            try:
+                data = json.loads(line[len(RESPONSE_MARK):])
+            except json.JSONDecodeError:
+                return None
+            return data if isinstance(data, dict) else None
+    return None
 
 def is_admin() -> bool:
     try:
@@ -376,36 +429,24 @@ class Api(WindowChromeMixin):
             return {"ok": False, "error": f"API introuvable: {self.api_ps1}", "data": None}
 
         req = {"action": action, "payload": payload}
-        fd_in, path_in = tempfile.mkstemp(prefix="opti-in-", suffix=".json")
-        fd_out, path_out = tempfile.mkstemp(prefix="opti-out-", suffix=".json")
-        os.close(fd_in)
-        os.close(fd_out)
         proc: subprocess.Popen[str] | None = None
         try:
-            Path(path_in).write_text(json.dumps(req, ensure_ascii=False), encoding="utf-8")
-            Path(path_out).write_text("", encoding="utf-8")
-
             creationflags = 0
             if sys.platform == "win32":
                 creationflags = subprocess.CREATE_NO_WINDOW  # type: ignore[attr-defined]
-            env = os.environ.copy()
-            env["OPTI_DATA_DIR"] = str(self.data)
-
-            proc = subprocess.Popen(
+            proc = subprocess.Popen(  # noqa: S603
                 [
-                    "powershell.exe",
+                    powershell_exe(),
                     "-NoProfile",
+                    "-NonInteractive",
                     "-ExecutionPolicy",
                     "Bypass",
                     "-File",
                     str(self.api_ps1),
-                    "-InFile",
-                    path_in,
-                    "-OutFile",
-                    path_out,
                 ],
                 cwd=str(self.root),
-                env=env,
+                env=backend_env(self.data),
+                stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -417,30 +458,24 @@ class Api(WindowChromeMixin):
                 self._current_proc = proc
 
             try:
-                stdout, stderr = proc.communicate(timeout=3600)
+                stdout, stderr = proc.communicate(
+                    input=json.dumps(req, ensure_ascii=False), timeout=3600
+                )
             except subprocess.TimeoutExpired:
                 self._kill_current_proc()
                 return {"ok": False, "error": "Timeout (opération trop longue)", "data": None}
 
-            raw = Path(path_out).read_text(encoding="utf-8").strip()
-            if not raw:
-                err = (stderr or stdout or f"exit {proc.returncode}").strip()
+            result = parse_backend_output(stdout)
+            if result is None:
+                err = (stderr or f"exit {proc.returncode}").strip()
                 return {"ok": False, "error": err or "Réponse API vide", "data": None}
-            try:
-                return json.loads(raw)
-            except json.JSONDecodeError:
-                return {"ok": False, "error": f"JSON invalide: {raw[:400]}", "data": None}
+            return result
         except Exception as exc:
             return {"ok": False, "error": str(exc), "data": None}
         finally:
             with self._proc_lock:
                 if proc is not None and self._current_proc is proc:
                     self._current_proc = None
-            for p in (path_in, path_out):
-                try:
-                    os.unlink(p)
-                except OSError:
-                    pass
 
     def _write_progress_fallback(
         self, percent: int, phase: str, detail: str, done: bool, error: str | None = None
@@ -650,25 +685,13 @@ class Api(WindowChromeMixin):
             }
 
     def open_url(self, url: str) -> dict:
-        import webbrowser
-
         u = (url or "").strip()
         if u not in URL_ALLOWLIST:
             return {"ok": False, "error": "URL non autorisee"}
         try:
-            webbrowser.open(u)
+            shell_open.open_url(u)
             return {"ok": True, "url": u}
         except Exception as exc:
-            return {"ok": False, "error": str(exc)}
-
-    def open_path(self, path: str) -> dict:
-        try:
-            safe, err = _safe_open_path(path, deny_exec=True)
-            if safe is None:
-                return {"ok": False, "error": err or "Chemin refuse"}
-            os.startfile(str(safe))  # type: ignore[attr-defined]
-            return {"ok": True}
-        except OSError as exc:
             return {"ok": False, "error": str(exc)}
 
 def require_admin() -> None:
@@ -690,10 +713,12 @@ def main() -> None:
         if elevate_self():
             sys.exit(0)
 
+    drop_webview2_overrides(os.environ)  # type: ignore[arg-type]
     root = resource_dir()
     data = data_dir()
     os.environ["OPTI_DATA_DIR"] = str(data)
-    index = ui_dir() / "index.html"
+    ui_root = ui_dir()
+    index = ui_root / "index.html"
     if not index.is_file():
         raise SystemExit(f"UI introuvable: {index}")
 
@@ -714,7 +739,13 @@ def main() -> None:
         background_color="#06070c",
     )
     api.attach_overlay(main_win)
-    webview.start(gui="edgechromium", debug=False)
+    install_ui_guard(main_win, ui_root)
+    apply_webview_settings(getattr(webview, "settings", None))
+    storage = webview_storage_dir()
+    if storage is not None:
+        webview.start(gui="edgechromium", debug=False, private_mode=True, storage_path=str(storage))
+    else:
+        webview.start(gui="edgechromium", debug=False)
 
 if __name__ == "__main__":
     main()

@@ -69,8 +69,9 @@ def find_presentmon(root: Path) -> Path | None:
         root / "tools" / "bin" / "PresentMon-x64.exe",
     ]
     if getattr(sys, "frozen", False):
+        # Built: only the bundled copy, next to the exe in the installed folder.
         meipass = Path(getattr(sys, "_MEIPASS", root))
-        candidates.insert(0, meipass / "bin" / "PresentMon-x64.exe")
+        candidates = [meipass / "bin" / "PresentMon-x64.exe"]
     for cand in candidates:
         if cand.is_file():
             return cand

@@ -5,16 +5,6 @@
 #Requires -Version 5.1
 # Core.ps1 — root, log, progress, list helpers
 
-function Get-OptiDataDir {
-    if ($env:OPTI_DATA_DIR -and (Test-Path -LiteralPath $env:OPTI_DATA_DIR)) {
-        return $env:OPTI_DATA_DIR
-    }
-    if ($Global:OptiDataDir -and (Test-Path -LiteralPath $Global:OptiDataDir)) {
-        return $Global:OptiDataDir
-    }
-    return Get-OptiBaseDir
-}
-
 function Get-OptiBaseDir {
     if ($Global:OptiRoot -and (Test-Path -LiteralPath $Global:OptiRoot)) {
         return $Global:OptiRoot
@@ -84,18 +74,45 @@ function Get-OptiListLines {
         Where-Object { $_ -and $_ -notmatch '^\s*#' }
 }
 
-function Get-OptiDataDir {
-    $local = $env:LOCALAPPDATA
-    if (-not $local) { $local = Join-Path $env:USERPROFILE 'AppData\Local' }
-    $dir = Join-Path $local 'SoftTunes'
-    $legacy = Join-Path $local 'Opti'
-    if (-not (Test-Path $dir)) {
-        New-Item -ItemType Directory -Path $dir -Force | Out-Null
-        if (Test-Path -LiteralPath $legacy) {
-            try {
-                Copy-Item -Path (Join-Path $legacy '*') -Destination $dir -Recurse -Force -ErrorAction SilentlyContinue
-            } catch { }
+function Get-OptiUserProfileDir {
+    $profileDir = [Environment]::GetFolderPath('UserProfile')
+    if (-not $profileDir) { return $null }
+    return ([IO.Path]::GetFullPath($profileDir)).TrimEnd('\')
+}
+
+function Assert-OptiSafeUserPath {
+    <#
+      Elevated, SoftTunes writes and deletes in folders the signed-in user can change.
+      Refuse a path outside the user profile, or one that goes through a junction or
+      a symbolic link, so a standard program cannot redirect an admin write elsewhere.
+    #>
+    param([Parameter(Mandatory = $true)][string]$Path)
+    if (-not (Test-OptiAdmin)) { return }
+    $full = ([IO.Path]::GetFullPath($Path)).TrimEnd('\')
+    $profileDir = Get-OptiUserProfileDir
+    if (-not $profileDir -or -not $full.StartsWith($profileDir + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Path refused (outside the user profile): $full"
+    }
+    $cur = $full
+    while ($cur -and $cur.Length -gt $profileDir.Length) {
+        if (Test-Path -LiteralPath $cur) {
+            $item = Get-Item -LiteralPath $cur -Force -ErrorAction Stop
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "Path refused (link or junction): $cur"
+            }
         }
+        $cur = [IO.Path]::GetDirectoryName($cur)
+    }
+}
+
+function Get-OptiDataDir {
+    $dir = $Global:OptiDataDir
+    if (-not $dir) { $dir = $env:OPTI_DATA_DIR }
+    if (-not $dir) { $dir = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SoftTunes' }
+    $dir = [IO.Path]::GetFullPath($dir)
+    Assert-OptiSafeUserPath -Path $dir
+    if (-not (Test-Path -LiteralPath $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
     return $dir
 }
@@ -104,10 +121,16 @@ function Get-OptiSessionLogPath {
     param([string]$BaseDir = $(Get-OptiDataDir))
     $logsDir = Join-Path $BaseDir 'logs'
     if (-not (Test-Path $logsDir)) { New-Item -ItemType Directory -Path $logsDir -Force | Out-Null }
+    Assert-OptiSafeUserPath -Path $logsDir
     $marker = Join-Path $logsDir 'current-session.logpath'
     if (Test-Path -LiteralPath $marker) {
-        $existing = (Get-Content -LiteralPath $marker -Raw -ErrorAction SilentlyContinue).Trim()
-        if ($existing -and (Test-Path -LiteralPath $existing)) { return $existing }
+        $existing = ([string](Get-Content -LiteralPath $marker -Raw -ErrorAction SilentlyContinue)).Trim()
+        $leaf = if ($existing) { [IO.Path]::GetFileName($existing) } else { '' }
+        $sameDir = $existing -and ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($existing)) -ieq [IO.Path]::GetFullPath($logsDir))
+        if ($sameDir -and $leaf -match '^opti-\d{8}_\d{6}\.log$' -and (Test-Path -LiteralPath $existing -PathType Leaf)) {
+            Assert-OptiSafeUserPath -Path $existing
+            return $existing
+        }
     }
     $path = Join-Path $logsDir ("opti-{0}.log" -f (Get-Date -Format 'yyyyMMdd_HHmmss'))
     '' | Set-Content -LiteralPath $path -Encoding UTF8

@@ -6,9 +6,8 @@
 # Cleanup.ps1 — gaming caches (GPU / launchers)
 
 function Get-OptiCleanupTargets {
-    $local = $env:LOCALAPPDATA
-    $localLow = Join-Path $env:USERPROFILE 'AppData\LocalLow'
-    $roaming = $env:APPDATA
+    $local = [Environment]::GetFolderPath('LocalApplicationData')
+    $roaming = [Environment]::GetFolderPath('ApplicationData')
     $targets = @(
         @{ id = 'nvidia_dx'; name = 'NVIDIA DXCache'; path = (Join-Path $local 'NVIDIA\DXCache'); risk = 'safe' }
         @{ id = 'nvidia_gl'; name = 'NVIDIA GLCache'; path = (Join-Path $local 'NVIDIA\GLCache'); risk = 'safe' }
@@ -21,7 +20,7 @@ function Get-OptiCleanupTargets {
         @{ id = 'epic_cache'; name = 'Epic cache'; path = (Join-Path $local 'EpicGamesLauncher\Saved\webcache'); risk = 'safe' }
         @{ id = 'battle_cache'; name = 'Battle.net cache'; path = (Join-Path $local 'Battle.net\Cache'); risk = 'safe' }
         @{ id = 'discord_cache'; name = 'Discord cache'; path = (Join-Path $roaming 'discord\Cache'); risk = 'safe' }
-        @{ id = 'temp_user'; name = 'Temp utilisateur'; path = $env:TEMP; risk = 'safe' }
+        @{ id = 'temp_user'; name = 'Temp utilisateur'; path = (Join-Path $local 'Temp'); risk = 'safe' }
     )
     # Extra paths from list
     foreach ($line in @(Get-OptiListLines -RelativeName 'game-cache-paths.txt')) {
@@ -62,6 +61,30 @@ function Invoke-OptiCleanupScan {
     }
 }
 
+function Remove-OptiTreeNoFollow {
+    <#
+      Delete the contents of a cache folder without following junctions or links:
+      a link is removed itself, never what it points to.
+    #>
+    param([string]$Path)
+    foreach ($child in @(Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue)) {
+        try {
+            $isLink = [bool]($child.Attributes -band [IO.FileAttributes]::ReparsePoint)
+            if ($child.PSIsContainer) {
+                if ($isLink) {
+                    [IO.Directory]::Delete($child.FullName, $false)
+                } else {
+                    Remove-OptiTreeNoFollow -Path $child.FullName
+                    [IO.Directory]::Delete($child.FullName, $false)
+                }
+            } else {
+                $child.Attributes = [IO.FileAttributes]::Normal
+                [IO.File]::Delete($child.FullName)
+            }
+        } catch { }
+    }
+}
+
 function Invoke-OptiCleanupRun {
     param(
         [string[]]$Ids,
@@ -80,12 +103,16 @@ function Invoke-OptiCleanupRun {
         $i++
         Write-OptiProgress -Percent (5 + [int](90 * $i / [math]::Max(1, $targets.Count))) -Phase 'Cleanup' -Detail $t.name
         if (-not (Test-Path -LiteralPath $t.path)) { continue }
+        try {
+            Assert-OptiSafeUserPath -Path $t.path
+        } catch {
+            $errors += @{ id = $t.id; error = $_.Exception.Message }
+            continue
+        }
         $before = Get-OptiPathSizeBytes -Path $t.path
         try {
             if ((Get-Item -LiteralPath $t.path -Force).PSIsContainer) {
-                Get-ChildItem -LiteralPath $t.path -Force -ErrorAction SilentlyContinue | ForEach-Object {
-                    Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
-                }
+                Remove-OptiTreeNoFollow -Path $t.path
             } else {
                 Remove-Item -LiteralPath $t.path -Force -ErrorAction SilentlyContinue
             }

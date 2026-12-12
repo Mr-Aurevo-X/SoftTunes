@@ -59,12 +59,17 @@ function Set-OptiGamingServices {
         [string]$LogPath
     )
     $protect = @(Get-OptiProtectServices)
+    $allowed = @(Get-OptiGamingServices | ForEach-Object { [string]$_.Name })
     $snapshot = @()
     $changed = @()
     $skipped = @()
-    foreach ($n in @($DisableNames)) {
+    foreach ($n in @($DisableNames | ForEach-Object { [string]$_ })) {
         if ($protect -contains $n) {
             $skipped += @{ Name = $n; Reason = 'protected' }
+            continue
+        }
+        if ($n -notmatch '^[A-Za-z0-9_.\-]{1,80}$' -or $allowed -notcontains $n) {
+            $skipped += @{ Name = $n; Reason = 'not in the gaming services list' }
             continue
         }
         try {

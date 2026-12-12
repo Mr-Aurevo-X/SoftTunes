@@ -12,6 +12,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import shell_open
+
 CREATE_NO_WINDOW = 0x08000000
 
 # Bundled beside LibreHardwareMonitorLib.dll (from LHM release zip)
@@ -40,8 +42,9 @@ def _find_lhm_dll(root: Path) -> Path | None:
         root / "tools" / "bin" / "LibreHardwareMonitorLib.dll",
     ]
     if getattr(sys, "frozen", False):
+        # Built: only the bundled copy, next to the exe in the installed folder.
         meipass = Path(getattr(sys, "_MEIPASS", root))
-        candidates.insert(0, meipass / "bin" / "LibreHardwareMonitorLib.dll")
+        candidates = [meipass / "bin" / "LibreHardwareMonitorLib.dll"]
     # Prefer a folder that also has System.Memory.dll (required by LHM Open)
     complete: list[Path] = []
     incomplete: list[Path] = []
@@ -58,16 +61,15 @@ def _find_lhm_dll(root: Path) -> Path | None:
 
 
 def _find_nvidia_smi() -> Path | None:
-    for key in ("ProgramFiles", "ProgramFiles(x86)"):
-        base = os.environ.get(key)
-        if not base:
-            continue
-        p = Path(base) / "NVIDIA Corporation" / "NVSMI" / "nvidia-smi.exe"
+    # System folders asked from Windows: %ProgramFiles% and %SystemRoot% can be set by
+    # a program without admin rights, and nvidia-smi runs with SoftTunes' admin token.
+    candidates = [shell_open.system_dir() / "nvidia-smi.exe"]
+    pf = shell_open.program_files_dir()
+    if pf is not None:
+        candidates.append(pf / "NVIDIA Corporation" / "NVSMI" / "nvidia-smi.exe")
+    for p in candidates:
         if p.is_file():
             return p
-    sys32 = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "nvidia-smi.exe"
-    if sys32.is_file():
-        return sys32
     return None
 
 
