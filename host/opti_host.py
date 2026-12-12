@@ -415,19 +415,16 @@ class Api(WindowChromeMixin):
             if self._current_proc is proc:
                 self._current_proc = None
 
-    def run(
-        self,
-        action: str,
-        payload: dict | None = None,
-        token: str | None = None,
-        skip_gate: bool = False,
-    ) -> dict:
+    def run(self, action: str, payload: dict | None = None, token: str | None = None) -> dict:
         if payload is None:
             payload = {}
-        if not skip_gate:
-            denied = self._require_gate(action, payload, token)
-            if denied is not None:
-                return denied
+        denied = self._require_gate(action, payload, token)
+        if denied is not None:
+            return denied
+        return self._run_backend(action, payload)
+
+    def _run_backend(self, action: str, payload: dict) -> dict:
+        """Run an action without the confirmation gate. Private: the page cannot call it."""
         if action_needs_admin(action, payload) and not is_admin():
             return {
                 "ok": False,
@@ -528,7 +525,7 @@ class Api(WindowChromeMixin):
     def _job_worker(self, action: str, payload: dict) -> None:
         try:
             # Gate already consumed in start_action — do not require a second token.
-            res = self.run(action, payload, None, True)
+            res = self._run_backend(action, payload)
             if not res or not res.get("ok"):
                 err = (res or {}).get("error") or "Échec de l'action"
                 self._job_error = str(err)

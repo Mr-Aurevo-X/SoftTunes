@@ -216,6 +216,14 @@ class ExposedApiTests(unittest.TestCase):
             self.assertIn("inconnue", api.run(action, {})["error"])
             self.assertIn("inconnue", api.prepare_action(action, {})["error"])
 
+    def test_page_cannot_skip_the_confirmation_gate(self) -> None:
+        api = opti_host.Api(ROOT, Path(tempfile.mkdtemp()))
+        with self.assertRaises(TypeError):
+            api.run("setServices", {}, None, True)  # type: ignore[call-arg]
+        res = api.run("setServices", {})
+        self.assertFalse(res["ok"])
+        self.assertTrue(res.get("need_confirm"))
+
 
 class _FakeWindow:
     """What pywebview's js_bridge_call reads from a window, with evaluate_js recorded."""
