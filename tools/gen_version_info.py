@@ -32,11 +32,12 @@ VSVersionInfo(
       [
       StringTable(
         u'040904B0',
-        [StringStruct(u'CompanyName', u'Mr-Aurevo-X'),
+        [StringStruct(u'Comments', u'Changes Windows settings, never your games. https://github.com/Mr-Aurevo-X/SoftTunes'),
+        StringStruct(u'CompanyName', u'Mr-Aurevo-X'),
         StringStruct(u'FileDescription', u'SoftTunes - Windows session prep + FPS meter'),
         StringStruct(u'FileVersion', u'{dotted}'),
         StringStruct(u'InternalName', u'SoftTunes'),
-        StringStruct(u'LegalCopyright', u'(c) 2026 Mr-Aurevo-X'),
+        StringStruct(u'LegalCopyright', u'Copyright (C) 2026 Mr-Aurevo-X. GPL-3.0-or-later.'),
         StringStruct(u'OriginalFilename', u'SoftTunes.exe'),
         StringStruct(u'ProductName', u'SoftTunes'),
         StringStruct(u'ProductVersion', u'{dotted}')])
