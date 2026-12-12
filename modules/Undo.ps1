@@ -178,7 +178,11 @@ function Invoke-OptiUndo {
     $snap = Get-OptiUndoSnapshot -Id $Id
     if (-not $snap) { return @{ Success = $false; Message = "Snapshot introuvable: $Id" } }
     if ($snap -is [hashtable] -and $snap.invalid) {
-        return @{ Success = $false; Message = "Snapshot non signé ou modifié, annulation refusée: $Id" }
+        return @{
+            Success   = $false
+            Message   = "This entry was saved by a version before 2.1.0 or was modified: for security it is not replayed ($Id)."
+            MessageFr = "Cette entrée a été enregistrée par une version antérieure à 2.1.0 ou a été modifiée : par sécurité, elle n'est pas rejouée ($Id)."
+        }
     }
 
     $kind = [string]$snap.name

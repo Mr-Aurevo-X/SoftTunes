@@ -1033,7 +1033,9 @@
     $("#undoList").innerHTML = (u.items || [])
       .map(
         (it) =>
-          `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" data-undo="${esc(it.id)}" title="${esc(it.name)}">Undo</button><span class="t">${esc(it.name)}</span> <span class="muted">${esc(it.createdAt || "")}${it.summary ? ` · ${esc(it.summary)}` : ""}</span></li>`
+          it.valid === false
+            ? `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" disabled title="${esc(t("undoLegacy"))}">${esc(t("undoBtn"))}</button><span class="t">${esc(it.name)}</span> <span class="muted">${esc(it.createdAt || "")} · ${esc(t("undoLegacy"))}</span></li>`
+            : `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" data-undo="${esc(it.id)}" title="${esc(it.name)}">${esc(t("undoBtn"))}</button><span class="t">${esc(it.name)}</span> <span class="muted">${esc(it.createdAt || "")}${it.summary ? ` · ${esc(it.summary)}` : ""}</span></li>`
       )
       .join("") || '<li class="muted">—</li>';
     $$("#undoList [data-undo]").forEach((btn) => {

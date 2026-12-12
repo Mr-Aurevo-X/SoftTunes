@@ -7,6 +7,8 @@
 
   const SUITE_I18N = {
     fr: {
+      undoBtn: "Annuler",
+      undoLegacy: "Ancienne entrée (avant 2.1.0) : par sécurité, elle n'est plus rejouée.",
       tagline: "Prépare · mesure · pas de promesse FPS",
       copyright: "© 2026 Mr-Aurevo-X · gratuit",
       privacy: "100 % local-first. Seule connexion hors machine : vérif. version GitHub (si activée dans À propos). Sinon zéro réseau hors actions explicites.",
@@ -199,6 +201,8 @@
       tipsClose: "Fermer",
     },
     en: {
+      undoBtn: "Undo",
+      undoLegacy: "Older entry (before 2.1.0): for security, it is no longer replayed.",
       tagline: "Prepare · meter · no FPS promise",
       copyright: "© 2026 Mr-Aurevo-X · free",
       privacy: "100% local-first. Only off-machine call: GitHub version check (if enabled in About). Otherwise zero network outside explicit actions.",
