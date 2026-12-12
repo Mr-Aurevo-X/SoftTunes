@@ -561,7 +561,7 @@ class Api(WindowChromeMixin):
         if action_needs_admin(action, payload) and not is_admin():
             return {
                 "ok": False,
-                "error": "Admin required. Click Elevate in SoftTunes, then retry.",
+                "error": "Admin required. Restart SoftTunes as administrator.",
                 "data": {"needsAdmin": True},
             }
         with self._job_lock:

@@ -278,41 +278,28 @@ def about_local_paths(app_dir: Path | None = None) -> dict[str, Any]:
             candidate = exe_dir / f"{SOFT_TUNES_INSTALL_DIR}.exe"
             exe_path = candidate if candidate.is_file() else exe_dir
 
-    if exe_path is not None:
-        entries.append(
-            {
-                "id": "app",
-                "label": "Install SoftTunes (exe)",
-                "path": str(exe_path),
-                "hint": "Fichier ou dossier de SoftTunes.exe (Bureau, USB, Downloads…) — à supprimer pour désinstaller.",
-            }
-        )
-    else:
-        # Ship location — always listed (even before first zip install / Lancer.cmd).
-        entries.append(
-            {
-                "id": "app",
-                "label": "Install SoftTunes (dossier de l’exe)",
-                "path": str(softtunes_install_dir()),
-                "hint": r"%LOCALAPPDATA%\Programs\SoftTunes — emplacement SoftTunes.exe (build zip).",
-                "optional": True,
-            }
-        )
-
+    entries.append(
+        {
+            "id": "app",
+            "label": "SoftTunes installation",
+            "path": str(exe_path.parent if exe_path is not None and exe_path.is_file() else softtunes_install_dir()),
+            "hint": "Program folder. To uninstall: Settings > Apps > SoftTunes.",
+        }
+    )
     entries.append(
         {
             "id": "data",
-            "label": "Données SoftTunes",
+            "label": "SoftTunes data",
             "path": str(softtunes_data_dir()),
-            "hint": r"%LOCALAPPDATA%\SoftTunes — caches / données app.",
+            "hint": "Settings, logs, sessions and undo journal.",
         }
     )
     entries.append(
         {
             "id": "settings",
-            "label": "Préférences (accent, langue, vérif. maj)",
+            "label": "Shared preferences",
             "path": str(user_settings_path()),
-            "hint": "Fichier partagé Mr-Aurevo-X — à garder si d’autres apps l’utilisent.",
+            "hint": "Shared by the Mr-Aurevo-X apps: keep it if another one uses it.",
         }
     )
     return {"ok": True, "paths": entries, "repoUrl": SOFT_TUNES_REPO}

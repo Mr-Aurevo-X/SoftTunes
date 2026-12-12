@@ -23,26 +23,55 @@
     );
   }
 
+  function uiLang() {
+    return String(document.documentElement.lang || "fr").toLowerCase().startsWith("en") ? "en" : "fr";
+  }
+
+  let backendPatterns = null;
+
+  function templateRegex(tpl) {
+    const parts = tpl.split("{}").map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return new RegExp(`^${parts.join("([\\s\\S]*?)")}$`);
+  }
+
+  /** Show a backend or host message in the UI language (table in i18n.js). */
+  function trBackend(msg) {
+    const text = String(msg == null ? "" : msg);
+    const table = (global.SoftTunesI18n && global.SoftTunesI18n.BACKEND_MESSAGES) || [];
+    if (!backendPatterns) {
+      backendPatterns = table.map(([en, fr]) => ({ en, fr, reEn: templateRegex(en), reFr: templateRegex(fr) }));
+    }
+    const want = uiLang();
+    for (const p of backendPatterns) {
+      const m = text.match(p.reEn) || text.match(p.reFr);
+      if (!m) continue;
+      const values = m.slice(1);
+      let i = 0;
+      return (want === "en" ? p.en : p.fr).replace(/\{\}/g, () => trBackend(values[i++] || ""));
+    }
+    return text;
+  }
+
   function log(msg, cls) {
     const el = $("#log");
     if (!el) return;
     const line = document.createElement("div");
     if (cls) line.className = cls;
-    line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${trBackend(msg)}`;
     el.appendChild(line);
     el.scrollTop = el.scrollHeight;
   }
 
   function setStatus(t) {
     const el = $("#sideStatus");
-    if (el) el.textContent = t;
+    if (el) el.textContent = trBackend(t);
   }
 
   function setProgress(pct, detail) {
     const bar = $("#progBar");
     const label = $("#progLabel");
     if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-    if (label) label.textContent = detail ? `${pct}% — ${detail}` : pct ? `${pct}%` : "";
+    if (label) label.textContent = detail ? `${pct}% — ${trBackend(detail)}` : pct ? `${pct}%` : "";
   }
 
   async function waitApi(retries = 120) {
@@ -165,6 +194,7 @@
   }
 
   global.SoftTunesBridge = {
+    trBackend,
     get api() {
       return api;
     },

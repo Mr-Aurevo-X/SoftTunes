@@ -1626,15 +1626,6 @@
       if (!paths.length) {
         paths = [
           {
-            id: "app",
-            label: lang === "en" ? "SoftTunes install (exe folder)" : "Install SoftTunes (dossier de l’exe)",
-            path: "%LOCALAPPDATA%\\Programs\\SoftTunes",
-            hint: lang === "en"
-              ? "%LOCALAPPDATA%\\Programs\\SoftTunes — SoftTunes.exe (zip build)."
-              : "%LOCALAPPDATA%\\Programs\\SoftTunes — emplacement SoftTunes.exe (build zip).",
-            optional: true,
-          },
-          {
             id: "data",
             label: lang === "en" ? "SoftTunes data" : "Données SoftTunes",
             path: "%LOCALAPPDATA%\\SoftTunes",
@@ -1808,7 +1799,7 @@
   async function boot() {
     B.setApi(await B.waitApi());
     if (!B.api) {
-      log("Host pywebview non détecté — lancez SoftTunes (Opti.exe)", "err");
+      log(lang === "en" ? "pywebview host not found: start SoftTunes.exe" : "Hôte pywebview introuvable : lancez SoftTunes.exe", "err");
       return;
     }
     try {
