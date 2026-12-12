@@ -3,7 +3,8 @@ REM Copyright (C) 2026 Mr-Aurevo-X
 REM SPDX-License-Identifier: GPL-3.0-or-later
 cd /d "%~dp0.."
 set ROOT=%CD%
-set DISTEXE=%ROOT%\dist\SoftTunes.exe
+set DISTDIR=%ROOT%\dist\SoftTunes
+set DISTEXE=%DISTDIR%\SoftTunes.exe
 
 REM Dedicated build venv (.venv, gitignored): only the runtime requirements + PyInstaller,
 REM so nothing from the global Python ends up in the exe.
@@ -37,24 +38,17 @@ if errorlevel 1 exit /b 1
   "%ROOT%\host\Opti.spec"
 
 if not exist "%DISTEXE%" (
-  echo Build failed — expected onefile %DISTEXE%
+  echo Build failed - expected %DISTEXE%
   exit /b 1
 )
-
-if exist "%ROOT%\SoftTunes-dist" rmdir /S /Q "%ROOT%\SoftTunes-dist"
-mkdir "%ROOT%\SoftTunes-dist"
-copy /Y "%DISTEXE%" "%ROOT%\SoftTunes-dist\SoftTunes.exe" >nul
-copy /Y "%ROOT%\host\SoftTunes.exe.config" "%ROOT%\SoftTunes-dist\SoftTunes.exe.config" >nul
-copy /Y "%ROOT%\version.json" "%ROOT%\SoftTunes-dist\version.json" >nul
-copy /Y "%DISTEXE%" "%ROOT%\SoftTunes.exe" >nul
+copy /Y "%ROOT%\host\SoftTunes.exe.config" "%DISTDIR%\SoftTunes.exe.config" >nul
 
 echo.
-echo OK onefile: %DISTEXE%
-echo OK SoftTunes-dist: %ROOT%\SoftTunes-dist\SoftTunes.exe
+echo OK: %DISTDIR%
 
-REM Optional: "tools\build_opti.bat setup" also builds dist\SoftTunes-Setup-<version>.exe (Inno Setup 6, DevTreeTemplates/installer)
+REM Optional: "tools\build_opti.bat setup" also builds dist\SoftTunes-Setup-<version>.exe (Inno Setup 6)
 if /i "%~1"=="setup" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\installer\Build-Installer.ps1"
+  "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\installer\Build-Installer.ps1"
   if errorlevel 1 exit /b 1
 )
 exit /b 0

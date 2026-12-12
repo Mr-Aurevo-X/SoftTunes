@@ -1,13 +1,15 @@
-[Run]
-Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\webview"
+
+[Registry]
+Root: HKLM64; Subkey: "Software\SoftTunes"; Flags: dontcreatekey uninsdeletekey
 
 [Code]
 // Copyright (C) 2026 Mr-Aurevo-X
 // SPDX-License-Identifier: GPL-3.0-or-later
-// SoftTunes-specific include for the shared app.iss (DevTreeTemplates/installer).
-// - [Run] above replaces the kit's launch entry (runAfterInstall=false in installer.json):
-//   SoftTunes.exe has a requireAdministrator manifest, so it must be started with
-//   ShellExecute (shellexec) to get the UAC prompt from a per-user (non-elevated) setup.
+// SoftTunes-specific include for the shared app.iss.
+// - {app}\webview: WebView2 profile of the elevated app, removed on uninstall.
+// - HKLM\Software\SoftTunes: key that signs the undo journal, removed on uninstall.
 // - .NET Framework 4.7.2+ check: pythonnet (netfx runtime) loads LibreHardwareMonitorLib
 //   for CPU/GPU sensors. Windows 10 1803+ and Windows 11 ship it. Missing = warning only:
 //   the app still runs, sensors fall back to the non-.NET path.

@@ -11,12 +11,14 @@ if exist "%DLL%" if exist "%MEM%" (
   exit /b 0
 )
 echo Downloading LibreHardwareMonitor v0.9.6...
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+REM SHA-256 of the official v0.9.6 release asset: a different zip is rejected.
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command ^
   "$ErrorActionPreference='Stop';" ^
   "New-Item -ItemType Directory -Force -Path '%BIN%' | Out-Null;" ^
   "$zip=Join-Path $env:TEMP 'lhm-opti.zip';" ^
   "$u='https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/download/v0.9.6/LibreHardwareMonitor.zip';" ^
   "Invoke-WebRequest -Uri $u -OutFile $zip -UseBasicParsing;" ^
+  "if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne '086D9F1B5A99E643EDC2CFAAAC16051685B551E4C5AC0B32A57C58C0E529C001') { Remove-Item -Force $zip; throw 'LibreHardwareMonitor: unexpected SHA-256' };" ^
   "$dest=Join-Path $env:TEMP 'lhm-opti-extract';" ^
   "if (Test-Path $dest) { Remove-Item -Recurse -Force $dest };" ^
   "Expand-Archive -Path $zip -DestinationPath $dest -Force;" ^

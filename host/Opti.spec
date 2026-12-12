@@ -83,19 +83,19 @@ a = Analysis(
 a.datas = [entry for entry in a.datas if not entry[0].lower().endswith(".jar")]
 pyz = PYZ(a.pure)
 
+# One folder (exe + _internal), installed in Program Files: SoftTunes runs as admin,
+# so nothing it loads may be extracted to %TEMP% as a onefile build would.
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name="SoftTunes",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
     upx_exclude=[],
-    runtime_tmpdir=None,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -105,4 +105,14 @@ exe = EXE(
     uac_admin=True,
     version=str(root / "tools" / "file_version_info.txt"),
     icon=[str(root / "logo-opti.ico")],
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name="SoftTunes",
 )

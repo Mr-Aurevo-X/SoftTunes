@@ -107,7 +107,9 @@ def softtunes_data_dir() -> Path:
 
 
 def softtunes_install_dir() -> Path:
-    return localappdata_root() / "Programs" / SOFT_TUNES_INSTALL_DIR
+    """Where the installer puts SoftTunes: Program Files, writable only by an admin."""
+    base = shell_open.program_files_dir() or Path(r"C:\Program Files")
+    return base / SOFT_TUNES_INSTALL_DIR
 
 
 def _user_desktop_dirs() -> list[Path]:
