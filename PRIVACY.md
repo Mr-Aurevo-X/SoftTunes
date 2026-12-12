@@ -1,38 +1,35 @@
-# Privacy Policy / GDPR — SoftTunes
+# Privacy — SoftTunes
 
-Publisher: Mr-Aurevo-X · Product: SoftTunes  
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
+Publisher: Mr-Aurevo-X
+Product: SoftTunes
+Copyright (C) 2026 Mr-Aurevo-X
 
-## 1. Publisher collection: none
+## 1. No collection
 
-Mr-Aurevo-X does **not** collect personal data on its servers. There is **no** analytics tracker, **no** crash-reporting telemetry, **no** user account, and **no** background data mining operated by the publisher.
+SoftTunes has no server, no account, no analytics and no telemetry. The publisher receives no data from the app.
 
-Because the publisher does not gather, process, store, or transmit personal data to any Mr-Aurevo-X server, GDPR rights that assume a publisher-side filing (access / erasure on our servers) do not apply. You may uninstall the software and delete local settings at any time.
+## 2. What stays on your computer
 
-## 2. Architecture: local-first
+- Settings, logs, sessions, the undo journal and the FPS overlay layout: `%LOCALAPPDATA%\SoftTunes`.
+- Shared preferences of the Mr-Aurevo-X apps (accent color, language, update check on or off): `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
+- The key that signs the undo journal: `HKLM\SOFTWARE\SoftTunes` (readable by administrators only).
+- Frame times (PresentMon), hardware sensors (LibreHardwareMonitor) and `nvidia-smi` readings are read locally and are not sent anywhere.
 
-Execution is **local-first** on your machine (Windows; the interface is rendered by Microsoft Edge WebView2). Preferences live in the install folder and/or `%LOCALAPPDATA%\Mr-Aurevo-X`. Tool outputs are stored where you save them.
+Uninstalling removes the program and that registry key. Your data folder is kept: delete `%LOCALAPPDATA%\SoftTunes` yourself to remove it.
 
-Some Mr-Aurevo-X apps use the network for specific features when **you** use them. The table below covers the whole suite: only the features that SoftTunes actually has apply to it, and its README says which ones.
+## 3. Network
 
-## 3. Network exceptions (not publisher telemetry)
+| When | Where | What is sent |
+|------|-------|--------------|
+| At startup, if the update check is on (About → can be turned off) | `api.github.com` | A request for the latest release of `Mr-Aurevo-X/SoftTunes`, with the user agent `SoftTunes/<version>` |
+| You click a link (Discord, MSI Afterburner, AMD drivers, GitHub) | `discord.com`, `www.msi.com`, `www.amd.com`, `github.com` | Opened in your browser, under that site's privacy policy |
+| You pick a DNS preset | Cloudflare (`1.1.1.1`), Google (`8.8.8.8`) or Quad9 (`9.9.9.9`) | Windows then sends your DNS queries to that provider |
 
-| Component | Why | With whom |
-|-----------|-----|-----------|
-| Release notice | Compare local version to GitHub Latest (no download) | `api.github.com` |
-| Trad-X | Translation you request | Google Translate via `deep_translator` — **text leaves this PC** |
-| Traffic reputation | Opt-in lookup | URLhaus / AbuseIPDB (plus browser links to VirusTotal / Talos) |
-| NetAdmin / NetMap tests | Diagnostics you start | Hosts **you** type |
-| Local metrics dashboard | Live KPIs on Accueil | `127.0.0.1` only |
-| Discord / crypto tip buttons | Optional contact or donation | Those operators’ sites and privacy policies |
+Crypto addresses are copied to your clipboard; nothing is sent.
 
-WifiKey shows keys already on the PC; they are not sent to Mr-Aurevo-X. Clipboard / cleanup / uninstall stay on local paths you confirm.
+Building from source also downloads PresentMon and LibreHardwareMonitor from `github.com` (checked by SHA-256).
 
-## 4. Support links
+## 4. Contact
 
-Opening Discord is a **user-initiated** navigation under Discord’s policy. Crypto tip addresses are copied locally. This is not Mr-Aurevo-X telemetry.
-
-## 5. Contact
-
-GitHub organization: https://github.com/Mr-Aurevo-X  
-Discord (optional): https://discord.com/users/406891052516114442
+Issues: https://github.com/Mr-Aurevo-X/SoftTunes/issues
+Security: see `SECURITY.md`.

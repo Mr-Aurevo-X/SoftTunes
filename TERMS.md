@@ -1,43 +1,43 @@
-# Terms of Use — SoftTunes
+# Terms of use — SoftTunes
 
-Publisher: Mr-Aurevo-X  
-Product: SoftTunes  
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-
-These terms apply to **SoftTunes**, published by Mr-Aurevo-X. The same terms are shown in the app's About panel. The English `LICENSE` (PolyForm Noncommercial 1.0.0) is the license grant. These terms add operational rules. They are not a second license.
+Publisher: Mr-Aurevo-X
+Product: SoftTunes
+Copyright (C) 2026 Mr-Aurevo-X
 
 ## 1. License
 
-Use is free for **non-commercial** purposes under `LICENSE`. Commercial resale, paid wrapping, paid SaaS, or sublicensing requires a separate written agreement.
+SoftTunes is free software under the GNU General Public License v3.0 or later (`LICENSE`). You may use, study, change and share it under that license. These terms describe how the official builds work; they add no restriction to the GPL.
 
-Official binaries: the GitHub Releases page of the SoftTunes repository under https://github.com/Mr-Aurevo-X.
+Source code and official builds: https://github.com/Mr-Aurevo-X/SoftTunes (installer `SoftTunes-Setup-<version>.exe`).
 
-You must keep copyright notices and source headers. You must not strip About / legal text.
+Versions published before 2.1.0 stay under the PolyForm Noncommercial License 1.0.0 they were released with.
 
-## 2. No updates guaranteed
+## 2. No warranty
 
-The software is delivered as a finished, standalone build. The publisher has **no obligation** to provide future versions, patches, OS compatibility fixes, or long-term maintenance. There is no in-app automatic updater. The app may show a notice when GitHub Latest is newer, with a browser link to that release. You install a newer build yourself.
+THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND (GPL sections 15 and 16).
 
-## 3. As-is / as-available — total disclaimer
+SoftTunes changes Windows settings when you ask it to: power plan, Game Mode and Game Bar, visual effects, services, startup entries, DNS servers, cache cleanup, and the power and clock limits of an NVIDIA graphics card (through `nvidia-smi`). These changes can make a system slower, less stable or unable to start a program. Results depend on your hardware, drivers and Windows version; SoftTunes promises no FPS gain. You apply every change at your own risk. Create a restore point first (SoftTunes offers one) and keep your own backups.
 
-THE SOFTWARE IS PROVIDED **AS IS** AND **AS AVAILABLE**, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+The undo journal restores what SoftTunes saved before a change. Some changes cannot be fully undone (for example programs closed during a session, or cache files deleted).
 
-You assume **100%** of the risk for how you run, configure, host, isolate, and operate the program, including on modified forks. If a third party alters the software and redistributes a broken or harmful version, Mr-Aurevo-X is not liable for that fork, that hosting, or that use.
+## 3. No updates guaranteed
 
-## 4. User responsibility
+The publisher has no obligation to ship future versions, fixes or maintenance. SoftTunes never downloads or installs anything by itself. If the option is on, it says when a newer GitHub release exists and links to its page. You install a newer build yourself.
 
-Where the app offers destructive system actions, it asks you to confirm them; you remain responsible for that choice. Take a restore point / backup before sensitive operations. Network features contact only the **targets you enter** or the services listed in `PRIVACY.md`.
+## 4. Administrator rights
 
-Windows may flag the app as potentially unsafe: binaries are not Authenticode-signed (no paid publisher certificate). That is a SmartScreen reputation warning, not an antivirus verdict. Each release lists the SHA-256 of its files so you can check a download.
+SoftTunes runs as administrator: most of its changes need it, and so does PresentMon to read frame times. Actions that change the system ask for a confirmation first.
+
+Official builds are not Authenticode-signed. Windows SmartScreen may warn about them. That is a reputation warning, not an antivirus verdict. Each release lists the SHA-256 of its files so you can check a download.
 
 ## 5. Optional support
 
-Discord and crypto tip links are **voluntary**. Donations are not a license fee and do not buy support, updates, or extra rights. Clicking those links leaves the local app.
+Discord and crypto donations are voluntary. A donation is not a license fee: it buys no support, no update and no right. Crypto transactions cannot be reversed, so there is no refund. Check the address and the network before you send anything.
 
-## 6. Closed inner-source
+## 6. Contributions
 
-Public repositories are **read-only distributions**. Pull requests, issues, and external contributions are not accepted (`CONTRIBUTING.md`).
+Issues (bugs, ideas) are welcome on GitHub. Pull requests are not accepted. Security issues: private report, see `SECURITY.md`.
 
 ## 7. Governing law
 
-French law. Disputes: competent courts of the publisher’s domicile, subject to mandatory consumer rules.
+French law, subject to the mandatory rules of your country. Nothing in these terms limits the rights the GPL gives you.

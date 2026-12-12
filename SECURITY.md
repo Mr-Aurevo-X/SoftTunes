@@ -1,54 +1,46 @@
-# Security Policy — SoftTunes
+# Security policy — SoftTunes
 
-## Scope (EN)
+## Supported versions
 
-**SoftTunes** is a **local Windows** desktop app (pywebview / WebView2).  
-There is **no** Mr-Aurevo-X backend and **no** telemetry / publisher analytics.
+Only the latest release on https://github.com/Mr-Aurevo-X/SoftTunes/releases
+gets security fixes. Older versions and modified builds are not covered.
 
-Outbound network (when it happens):
-- **Optional** read-only GitHub **Latest release** check (opt-out in About → `checkGithubUpdates`)
-- **Support links** (Discord / dons crypto) only when the user clicks
-- No other automatic phone-home
+## Reporting a vulnerability
 
-SoftTunes prepares a Windows play session (power plan, Game Mode, overlays, bounded NVIDIA soft OC) and meters FPS via PresentMon. It does **not** promise FPS gains.
+Please report privately through GitHub: **Security › Report a vulnerability**
+on this repository (private vulnerability reporting). Do not post exploit
+details in a public issue. You will get an answer on a best-effort basis:
+this is a one-person project, without a bug bounty.
 
-Official builds: only Releases on **https://github.com/Mr-Aurevo-X/SoftTunes** (`SoftTunes.zip`).  
-Forks / modified copies are **not** covered by this policy.
+## Scope
 
-## Périmètre (FR)
+SoftTunes runs **as administrator** and changes Windows settings. In scope:
 
-App **locale** Windows. Pas de serveur Mr-Aurevo-X, pas de télémétrie éditeur.
+- anything that lets a non-elevated program or a web page run code, read or
+  write files, change settings or start programs with SoftTunes' admin rights;
+- the WebView bridge (`host/opti_host.py`, `host/webview_guard.py`) and the
+  local UI (`ui/`): script injection, navigation outside the bundled UI;
+- the PowerShell backend (`api/`, `modules/`): the requests it accepts, the
+  undo journal, the files and registry keys it writes;
+- the update check (`host/release_notice.py`) and the installer.
 
-Sorties réseau possibles :
-- vérif. version GitHub **désactivable** (À propos)
-- dons / Discord **au clic**
-- rien d’autre en arrière-plan
+Out of scope: vulnerabilities of PresentMon, LibreHardwareMonitor, PawnIO,
+`nvidia-smi`, WebView2 or Windows themselves (report them upstream), a
+computer that is already compromised, the expected effect of a setting you
+chose to change, and SmartScreen warnings on the unsigned binaries.
 
-SoftTunes prépare une session Windows et mesure le FPS — **sans promesse** de gain de frames.
+## Design notes
 
-Builds officiels uniquement : Releases de ce dépôt. Les forks modifiés ne sont **pas** couverts.
-
-## Threat model
-
-**In scope:** issues in **this** repository’s code / official zip that could lead to unexpected network egress, path traversal, command injection, or privilege misuse **beyond** the intended session-prep UI.
-
-**Out of scope:** malware already on the user’s machine, fake downloads from third parties, Windows / SmartScreen reputation on unsigned binaries, misuse of intentional admin / GPU / power features, undervolt or third-party overclock tools.
-
-## Reporting / Signalement
-
-Prefer a **private GitHub Security Advisory** on this repository.  
-Do **not** open a public issue with exploit details.  
-Préférez une **advisory privée** GitHub. Ne publiez pas de détails d’exploit en issue publique.
-
-This repo is **read-only** for PRs / issues (`CONTRIBUTING.md`) — security reports go through advisories only.
-
-## Hardening (high level)
-
-- Destructive / system-changing actions use confirmation (ConfirmGate) where applicable
-- Support / release URLs are allowlisted in code
-- NVIDIA Soft OC uses **bounded** clock locks (not undervolt)
-- Paths and process arguments are validated before use where applicable
-
-## Dependencies
-
-Review Dependabot / dependency alerts on this repo when enabled. No auto-install of updates in-app.
+- No server, no account, no telemetry. The only automatic network request is
+  the optional update check to `api.github.com` (see PRIVACY.md).
+- The build is one folder (PyInstaller onedir), never a one-file exe that
+  unpacks itself to `%TEMP%`. The installer always puts it in Program Files,
+  which only an administrator can change. Elevated, the WebView2 profile also
+  lives in that folder (`webview\`) instead of `%TEMP%`.
+- PowerShell and the tools it calls (`powercfg`, `nvidia-smi`…) are started
+  from system folders asked from Windows, with modules from System32 only.
+  Requests go to PowerShell over stdin, never through temporary files.
+- The undo journal sits in the user's data folder; each entry is signed with
+  a key only administrators can read, and an unsigned entry is never replayed.
+- Admin writes and deletions in user folders refuse junctions and links.
+- Links open through the user's shell, without the admin token.

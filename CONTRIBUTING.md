@@ -1,18 +1,4 @@
-# Contributing — read-only distribution
+# Contributing
 
-This repository is a **read-only public distribution**.
-
-The project is developed exclusively by the owner (**closed inner-source**).  
-**No** pull requests, **no** issues, and **no** external contributions are requested, wanted, or authorized.
-
-Any PR or issue will be **closed without review**. Please do not submit patches or bug reports here.
-
-License: PolyForm Noncommercial 1.0.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Trademarks: [TRADEMARK.md](TRADEMARK.md).
-
----
-
-Dreamed by **Mr-Aurevo-X**. Cursor made the dream real.
-
-Optional support, your call:
-
-[Discord](https://discord.com/users/406891052516114442) · [Crypto tips](https://github.com/Mr-Aurevo-X#user-content-support)
+Issues are welcome (bugs, ideas). Pull requests are not accepted.
+Security issues: see [SECURITY.md](SECURITY.md) (private reporting).
