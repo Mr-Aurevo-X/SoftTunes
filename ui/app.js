@@ -191,6 +191,18 @@
     applyGpuVendorPages();
   }
 
+  function applyTitleBarI18n() {
+    document.body.setAttribute("data-tool-subtitle", t("toolSubtitle"));
+    if (window.PcToolChrome) window.PcToolChrome.refresh();
+    for (const [id, key] of [["toolWinMin", "winMinimize"], ["toolWinMax", "winMaximize"], ["toolWinClose", "winClose"]]) {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.title = t(key);
+        btn.setAttribute("aria-label", t(key));
+      }
+    }
+  }
+
   function applyI18n() {
     document.documentElement.lang = lang === "en" ? "en" : "fr";
     if (window.MrAurevoXSuite) {
@@ -203,6 +215,7 @@
     }
     syncLangSwitch();
     applyGpuVendorPages();
+    applyTitleBarI18n();
     const hint = $("#aboutUpdateHint");
     const chk = $("#chkGithubUpdates");
     if (hint && chk) {

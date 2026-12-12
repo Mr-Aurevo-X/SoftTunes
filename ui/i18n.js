@@ -7,6 +7,10 @@
 
   const SUITE_I18N = {
     fr: {
+      toolSubtitle: "Prépare Windows pour jouer",
+      winMinimize: "Réduire",
+      winMaximize: "Agrandir",
+      winClose: "Fermer",
       supportCrypto: "Dons crypto",
       undoBtn: "Annuler",
       undoLegacy: "Ancienne entrée (avant 2.1.0) : par sécurité, elle n'est plus rejouée.",
@@ -204,6 +208,10 @@
       tipsClose: "Fermer",
     },
     en: {
+      toolSubtitle: "Gets Windows ready to play",
+      winMinimize: "Minimize",
+      winMaximize: "Maximize",
+      winClose: "Close",
       supportCrypto: "Crypto donations",
       undoBtn: "Undo",
       undoLegacy: "Older entry (before 2.1.0): for security, it is no longer replayed.",
