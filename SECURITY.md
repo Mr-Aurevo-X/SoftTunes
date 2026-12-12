@@ -46,6 +46,8 @@ chose to change, and SmartScreen warnings on the unsigned binaries.
   folder lets your account write inside it, for WebView2. SoftTunes never
   writes or deletes inside it (pywebview's cleanup on close is turned off).
   Never `%TEMP%`.
+- The installer's "Launch SoftTunes" box starts it as the user who ran the
+  setup, not with the setup's admin token; SoftTunes then asks for UAC itself.
 - The portable zip is for people who cannot use the installer: the folder
   where it is extracted can usually be changed by any program of the session,
   which could then act with SoftTunes' admin rights. Use the installer.

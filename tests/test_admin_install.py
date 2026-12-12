@@ -40,6 +40,15 @@ class AdminInstallTests(unittest.TestCase):
         code = iss[iss.index("[Code]"):]
         self.assertNotIn("UninstallString", code)
 
+    def test_launch_after_setup_runs_as_the_original_user(self) -> None:
+        iss = (ROOT / "installer" / "app.iss").read_text(encoding="utf-8")
+        run = [line for line in iss.splitlines() if line.startswith('Filename: "{app}\\{#ExeName}"')]
+        self.assertEqual(len(run), 1)
+        flags = run[0].split("Flags:")[1].split()
+        self.assertIn("runasoriginaluser", flags)
+        self.assertIn("postinstall", flags)
+        self.assertNotIn("runascurrentuser", flags)
+
     def test_uninstall_removes_signing_key_and_no_profile_in_app(self) -> None:
         custom = (ROOT / "installer" / "softtunes-custom.iss").read_text(encoding="utf-8")
         self.assertNotIn('{app}\\webview', custom)
