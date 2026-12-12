@@ -6,6 +6,7 @@ No test changes a Windows setting."""
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import subprocess
@@ -157,15 +158,16 @@ class SafeUserPathTests(unittest.TestCase):
                 about_support.assert_safe_user_path(Path(r"C:\Windows\System32\x.json"))
 
     def test_junction_refused_when_admin(self) -> None:
-        profile = about_support.user_profile_dir()
-        assert profile is not None
-        with tempfile.TemporaryDirectory(dir=profile) as tmp:
+        # A stand-in profile in a temporary folder: nothing is created in the real profile.
+        with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "target"
             target.mkdir()
             link = Path(tmp) / "link"
             subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
             try:
-                with mock.patch.object(about_support, "_is_admin", return_value=True):
+                with mock.patch.object(about_support, "_is_admin", return_value=True), mock.patch.object(
+                    about_support, "user_profile_dir", return_value=Path(tmp)
+                ):
                     with self.assertRaises(OSError):
                         about_support.assert_safe_user_path(link / "settings.json")
                     about_support.assert_safe_user_path(target / "settings.json")
@@ -173,15 +175,82 @@ class SafeUserPathTests(unittest.TestCase):
                 os.rmdir(link)
 
 
+# Every command that could change the real Windows (services, registry, power plan,
+# restore point, processes, folders outside the test folder) is replaced, after the
+# modules are loaded, by a stub that only records the call. The tests then check that
+# no call was recorded: a broken guard shows up as a failure, never as a real change.
+# Run-key access, the admin check and the undo signing key (HKLM) are stubbed too, and
+# the startup list is a fake one: nothing real is read or written.
+SANDBOX = r"""
+$Global:SandboxCalls = New-Object System.Collections.ArrayList
+function Global:Add-SandboxCall([string]$What) { [void]$Global:SandboxCalls.Add($What) }
+foreach ($name in @('Stop-Service', 'Set-Service', 'Start-Service', 'Restart-Service', 'Set-ItemProperty',
+                    'New-ItemProperty', 'Remove-ItemProperty', 'Rename-ItemProperty', 'Move-Item',
+                    'Copy-Item', 'Checkpoint-Computer', 'Start-Process', 'Enable-ComputerRestore',
+                    'Disable-ComputerRestore', 'Set-NetAdapterAdvancedProperty', 'Set-MpPreference',
+                    'powercfg', 'powercfg.exe', 'reg', 'reg.exe', 'sc', 'sc.exe', 'bcdedit', 'bcdedit.exe',
+                    'netsh', 'netsh.exe', 'nvidia-smi', 'nvidia-smi.exe', 'schtasks', 'schtasks.exe')) {
+    Set-Item -Path ("function:global:" + $name) -Value ([scriptblock]::Create("Add-SandboxCall '$name'"))
+}
+function Global:New-Item {
+    param([string]$ItemType, [string]$Path, [string]$Name, [object]$Value, [switch]$Force,
+          [Parameter(ValueFromRemainingArguments = $true)]$Rest)
+    $full = $null
+    try { $full = [IO.Path]::GetFullPath($Path) } catch { }
+    if (-not $full -or -not $full.StartsWith($Global:OptiDataDir, [StringComparison]::OrdinalIgnoreCase)) {
+        Add-SandboxCall ("New-Item " + $Path); return
+    }
+    Microsoft.PowerShell.Management\New-Item -ItemType $ItemType -Path $Path -Force:$Force
+}
+function Global:Remove-Item {
+    param([string]$Path, [string]$LiteralPath, [switch]$Recurse, [switch]$Force,
+          [Parameter(ValueFromRemainingArguments = $true)]$Rest)
+    $p = if ($LiteralPath) { $LiteralPath } else { $Path }
+    $full = $null
+    try { $full = [IO.Path]::GetFullPath($p) } catch { }
+    if (-not $full -or -not $full.StartsWith($Global:OptiDataDir, [StringComparison]::OrdinalIgnoreCase)) {
+        Add-SandboxCall ("Remove-Item " + $p); return
+    }
+    Microsoft.PowerShell.Management\Remove-Item -LiteralPath $full -Recurse:$Recurse -Force:$Force
+}
+function Global:Test-OptiAdmin { return $false }
+function Global:Get-OptiUndoKey { return $null }
+function Global:Get-OptiRunKeyHandle { Add-SandboxCall 'Get-OptiRunKeyHandle'; throw 'sandbox: no real Run key' }
+function Global:Get-OptiStartupItems {
+    return @([pscustomobject]@{ Name = 'SandboxEntry'; Hive = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run';
+                                Command = 'sandbox.exe'; Protected = $false })
+}
+"""
+
+SANDBOX_REPORT = "; Write-Output ('SANDBOX_CALLS=' + $Global:SandboxCalls.Count + ' ' + ($Global:SandboxCalls -join ','))"
+
+
+def _is_admin() -> bool:
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except (AttributeError, OSError):
+        return True  # unknown: refuse
+
+
 def run_backend(script: str, data_dir: Path) -> str:
-    """Dot-source the backend modules and run a short script, without admin rights."""
+    """Dot-source the backend modules and run a short script in the sandbox, never as admin."""
+    if _is_admin():
+        raise unittest.SkipTest("backend tests never run as administrator")
+    data = Path(data_dir).resolve()
+    tmp_root = Path(tempfile.gettempdir()).resolve()
+    if tmp_root not in data.parents:
+        raise unittest.SkipTest(f"test data folder is not a temporary folder: {data}")
     loader = (
         "$Global:OptiRoot = '{root}'; $Global:OptiDataDir = '{data}';"
-        "foreach ($m in Get-ChildItem -LiteralPath '{root}\\modules' -Filter *.ps1) {{ . $m.FullName }};"
-    ).format(root=ROOT, data=data_dir)
+        # Read as UTF-8, like api/Invoke-OptiApi.ps1 (PowerShell 5.1 reads a file without BOM as ANSI).
+        "$u8 = New-Object System.Text.UTF8Encoding $false;"
+        "foreach ($m in Get-ChildItem -LiteralPath '{root}\\modules' -Filter *.ps1) "
+        "{{ . ([scriptblock]::Create([IO.File]::ReadAllText($m.FullName, $u8))) }};"
+    ).format(root=ROOT, data=data)
+    script = loader + SANDBOX + script + SANDBOX_REPORT
     ps = shell_open.system_dir() / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     out = subprocess.run(
-        [str(ps), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", loader + script],
+        [str(ps), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -222,6 +291,7 @@ class BackendTests(unittest.TestCase):
             self.data,
         )
         self.assertIn("RESULT=False", out)
+        self.assertIn("SANDBOX_CALLS=0 ", out)
         self.assertIn("not replayed", out)
 
     def test_service_outside_list_is_skipped(self) -> None:
@@ -231,6 +301,7 @@ class BackendTests(unittest.TestCase):
             self.data,
         )
         self.assertIn("CHANGED=0 SKIPPED=3", out)
+        self.assertIn("SANDBOX_CALLS=0 ", out)
 
     def test_startup_item_must_exist_server_side(self) -> None:
         out = run_backend(
@@ -240,6 +311,7 @@ class BackendTests(unittest.TestCase):
             self.data,
         )
         self.assertIn("DISABLED=0 SKIPPED=2", out)
+        self.assertIn("SANDBOX_CALLS=0 ", out)
 
     def test_cleanup_does_not_follow_junctions(self) -> None:
         cache = self.data / "cache"
@@ -249,10 +321,40 @@ class BackendTests(unittest.TestCase):
         (keep / "precious.txt").write_text("x", encoding="utf-8")
         (cache / "junk.bin").write_text("x", encoding="utf-8")
         subprocess.run(["cmd", "/c", "mklink", "/J", str(cache / "link"), str(keep)], check=True, capture_output=True)
-        run_backend(f"Remove-OptiTreeNoFollow -Path '{cache}'", self.data)
+        out = run_backend(f"Remove-OptiTreeNoFollow -Path '{cache}'", self.data)
+        self.assertIn("SANDBOX_CALLS=0 ", out)
         self.assertTrue((keep / "precious.txt").is_file())
         self.assertFalse((cache / "junk.bin").exists())
         self.assertFalse((cache / "link").exists())
+
+
+    def test_sandbox_catches_every_system_change(self) -> None:
+        out = run_backend(
+            # Each probe is harmless even if the sandbox failed: names that do not exist,
+            # read-only arguments, no -Force, a missing program.
+            "Stop-Service -Name 'SoftTunesSandboxProbe'; Set-Service -Name 'SoftTunesSandboxProbe' -StartupType Manual;"
+            " powercfg /list; Set-ItemProperty -Path 'HKCU:\\Software\\SoftTunesSandboxProbe\\none' -Name a -Value 1;"
+            " New-Item -Path 'HKCU:\\Software\\SoftTunesSandboxProbe\\none\\none';"
+            " Remove-Item -LiteralPath (Join-Path $env:TEMP 'softtunes-sandbox-probe-missing');"
+            " try { Remove-OptiRunValue -Hive 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'"
+            " -Name 'SoftTunesSandboxProbeMissing' } catch { };"
+            " Checkpoint-Computer -Description 'SoftTunesSandboxProbe'; Start-Process 'softtunes-sandbox-probe-missing.exe';"
+            " Write-Output ('ADMIN=' + (Test-OptiAdmin) + ' KEY=' + ($null -eq (Get-OptiUndoKey)))",
+            self.data,
+        )
+        self.assertIn("ADMIN=False KEY=True", out)
+        self.assertIn("SANDBOX_CALLS=9 ", out)
+
+    def test_startup_list_is_a_fake_one(self) -> None:
+        out = run_backend(
+            "$r = Disable-OptiStartupItems -Items @(@{ Name = 'SandboxEntry';"
+            " Hive = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' });"
+            "Write-Output ('DISABLED=' + $r.disabled.Count)",
+            self.data,
+        )
+        # The fake entry is accepted, then its removal is stopped by the sandbox.
+        self.assertIn("DISABLED=0", out)
+        self.assertIn("SANDBOX_CALLS=1 Get-OptiRunKeyHandle", out)
 
 
 class ExposedApiTests(unittest.TestCase):
