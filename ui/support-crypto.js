@@ -348,6 +348,7 @@
         name: "XRP",
         network: "XRP Ledger",
         address: "rEtVrJSb3BTANFKT2aTCS9jUahp74v3U6K",
+        note: "no_tag",
       },
       {
         id: "xlm",
@@ -355,6 +356,7 @@
         name: "Stellar",
         network: "Stellar",
         address: "GDISSPFVTPNKMVMX5OSNJBLS2DYBMP4ZTBPRSORHWXI4NJHFS5KKSBRN",
+        note: "no_memo",
       },
     ],
   };

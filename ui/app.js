@@ -194,6 +194,7 @@
   function applyTitleBarI18n() {
     document.body.setAttribute("data-tool-subtitle", t("toolSubtitle"));
     if (window.PcToolChrome) window.PcToolChrome.refresh();
+    document.querySelector("#toolTitlebar .win-controls")?.setAttribute("aria-label", t("winControls"));
     for (const [id, key] of [["toolWinMin", "winMinimize"], ["toolWinMax", "winMaximize"], ["toolWinClose", "winClose"]]) {
       const btn = document.getElementById(id);
       if (btn) {
