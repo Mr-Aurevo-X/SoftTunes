@@ -47,8 +47,20 @@ echo.
 echo OK: %DISTDIR%
 
 REM Optional: "tools\build_opti.bat setup" also builds dist\SoftTunes-Setup-<version>.exe (Inno Setup 6)
+REM and dist\SoftTunes.zip (one SoftTunes folder: the program, _internal, README.txt and the license files).
 if /i "%~1"=="setup" (
   "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\installer\Build-Installer.ps1"
+  if errorlevel 1 exit /b 1
+  if exist "%ROOT%\build\zip" rmdir /s /q "%ROOT%\build\zip"
+  mkdir "%ROOT%\build\zip\SoftTunes"
+  xcopy /e /i /q /y "%DISTDIR%" "%ROOT%\build\zip\SoftTunes" >nul
+  copy /Y "%ROOT%\LICENSE" "%ROOT%\build\zip\SoftTunes\LICENSE" >nul
+  copy /Y "%ROOT%\NOTICE" "%ROOT%\build\zip\SoftTunes\NOTICE" >nul
+  copy /Y "%ROOT%\THIRD_PARTY_NOTICES.md" "%ROOT%\build\zip\SoftTunes\THIRD_PARTY_NOTICES.md" >nul
+  copy /Y "%ROOT%\packaging\README.txt" "%ROOT%\build\zip\SoftTunes\README.txt" >nul
+  if exist "%ROOT%\dist\SoftTunes.zip" del /q "%ROOT%\dist\SoftTunes.zip"
+  REM ZipFile with forward slashes, not Compress-Archive (Windows PowerShell 5.1 writes backslashes).
+  "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "[AppContext]::SetSwitch('Switch.System.IO.Compression.ZipFile.UseBackslash', $false); Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory('%ROOT%\build\zip\SoftTunes', '%ROOT%\dist\SoftTunes.zip', 'Optimal', $true)"
   if errorlevel 1 exit /b 1
 )
 exit /b 0

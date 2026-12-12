@@ -37,6 +37,9 @@ chose to change, and SmartScreen warnings on the unsigned binaries.
   unpacks itself to `%TEMP%`. The installer always puts it in Program Files,
   which only an administrator can change. Elevated, the WebView2 profile also
   lives in that folder (`webview\`) instead of `%TEMP%`.
+- The portable zip is for people who cannot use the installer: the folder
+  where it is extracted can usually be changed by any program of the session,
+  which could then act with SoftTunes' admin rights. Use the installer.
 - PowerShell and the tools it calls (`powercfg`, `nvidia-smi`…) are started
   from system folders asked from Windows, with modules from System32 only.
   Requests go to PowerShell over stdin, never through temporary files.

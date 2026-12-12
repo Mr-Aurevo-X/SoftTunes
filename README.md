@@ -1,101 +1,99 @@
 # SoftTunes
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+Gets Windows ready for a play session and measures your FPS. Free, local, no account. SoftTunes is not an "FPS booster": it promises no frame-rate gain.
 
-Independent **Windows session prep + FPS meter**, **100% free**. Not a “+500 FPS booster”.
+[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/SoftTunes?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/SoftTunes/releases/latest)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
+![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational?style=flat-square)
 
-![SoftTunes Home — Void Glow](docs/softtunes-v2-accueil.png)
-
-## Important
-
-> **SoftTunes does not promise any FPS gain.** It is not a “+500 FPS booster”. It prepares Windows for a play session (power plan, Game Mode, lighter desktop, overlays) and **meters** FPS via PresentMon. Frame rates depend on your game, hardware, and in-game settings.
-
-| Does | Does not |
-|------|----------|
-| Perf power plan, Game Mode, desktop effects | Guarantee +XXX FPS |
-| Close overlays (opt-in) | Replace GPU / serious undervolt |
-| Meter FPS / frametime | Auto-download updates |
-| Undo / sessions | Tune in-game graphics |
-
-Publisher: Mr-Aurevo-X. SoftTunes is **not** part of the PC Command hub catalog.
+![SoftTunes](docs/screenshots/ui.png)
 
 ## Features
 
-- Prepares Windows for a play session (power plan, Game Mode, Xbox overlays, caches)
-- Meters real FPS via **PresentMon** (HUD overlay), without promising extra frames
-- NVIDIA-only clock locks (bounded, not undervolt)
-- CPU / GPU / RAM sensors via LibreHardwareMonitor
-- Local processing, no publisher data collection (`PRIVACY.md`)
-- Newer GitHub release: in-app notice + browser button (no auto-download)
+SoftTunes changes Windows settings, never your games. Frame rates depend on the game, the hardware and the in-game settings.
 
-## Download and install
+| Does | Does not |
+|:--|:--|
+| Power plan, Game Mode, lighter desktop effects | Promise +XXX FPS |
+| Close overlays for the session (opt-in) | Undervolt or overclock beyond the card's limits |
+| Measure FPS and frame times (PresentMon) | Download or install updates by itself |
+| Record every change so it can be undone | Touch in-game graphics settings |
 
-Get **`SoftTunes-Setup-<version>.exe`** from the [latest release](https://github.com/Mr-Aurevo-X/SoftTunes/releases/latest).
+- **Session**: choose what is applied before you play: power plan, Game Mode and Game Bar / DVR, desktop visual effects, overlays to close. Optional restore point first.
+- **Caches**: scan and clean temporary files and shader / game caches.
+- **FPS**: an always-on-top HUD with FPS and frame times from Intel PresentMon, with color presets; CPU / GPU / RAM readings from LibreHardwareMonitor.
+- **History**: past sessions, and the undo journal: each change can be undone from there.
+- **Expert pages**: DNS presets and DNS flush; NVIDIA power limit and bounded clock locks through `nvidia-smi`; AMD GPU detection and a shortcut to AMD Software; Windows background services and startup items.
+- FR | EN switch, optional update check (a banner when a newer release exists, nothing is downloaded).
 
-- Installs per user, without admin rights, to `%LOCALAPPDATA%\Programs\SoftTunes\`, with a Start menu shortcut (desktop shortcut optional).
-- Uninstall from Settings → Apps → SoftTunes.
-- Update: close SoftTunes, then run the newer setup over the existing install. Your settings stay.
-- SoftTunes itself runs elevated (UAC prompt at launch): power plans, services and PresentMon ETW tracing need admin rights.
-- Requirements: Windows 10/11 64-bit, Microsoft Edge WebView2 Runtime (built into Windows 11), .NET Framework 4.7.2+ for hardware sensors (built into Windows 10 1803+ and Windows 11).
+SoftTunes runs as administrator (UAC prompt at launch): power plans, services and PresentMon tracing need it.
 
-Windows may show “Windows protected your PC”: the binaries are not Authenticode-signed (no paid publisher certificate). That is a SmartScreen reputation warning, not an antivirus verdict. See `ISOLATION.md`.
+## Download
 
-## Where things live
+Get the latest version from [Releases](https://github.com/Mr-Aurevo-X/SoftTunes/releases/latest):
 
-| What | Location |
-|------|----------|
-| App (installer) | `%LOCALAPPDATA%\Programs\SoftTunes\SoftTunes.exe` |
-| Data (sessions, undo, settings) | `%LOCALAPPDATA%\SoftTunes` |
+- **`SoftTunes-Setup-<version>.exe`**: the installer (recommended). It installs to Program Files (UAC prompt), adds a Start menu shortcut and an uninstaller (Windows Settings › Apps), and installs WebView2 if it is missing. To update, run the newer installer: your settings stay. If you had a version before 2.1.0 (installed per user), the installer tells you to uninstall that older copy from Settings › Apps.
+- **`SoftTunes.zip`**: the portable version. Unzip the whole `SoftTunes` folder, then run `SoftTunes.exe` (keep the `_internal` folder next to it). **Prefer the installer**: SoftTunes runs as administrator, and an unzipped folder can usually be changed by any program of your session, which could then act with those rights. Program Files cannot.
 
-Legacy paths `%LOCALAPPDATA%\Programs\Opti`, `OptiBy-Mr-Aurevo-X` and `%LOCALAPPDATA%\Opti` are still detected on first launch (data migrates to SoftTunes if needed).
-
-## Run from source
+Check the download against the SHA-256 published with the release:
 
 ```powershell
-git clone https://github.com/Mr-Aurevo-X/SoftTunes.git
-cd SoftTunes
-python -m venv .venv
-.\.venv\Scripts\pip install -r requirements.txt
-.\Lancer.cmd
+Get-FileHash .\SoftTunes-Setup-2.1.0.exe -Algorithm SHA256
 ```
 
-## Build
+The binaries are not Authenticode-signed, so Windows SmartScreen may warn about an unknown publisher: choose "More info" › "Run anyway", or build SoftTunes from source.
+
+Requirements: Windows 10 or 11, 64-bit; WebView2 Runtime (built into Windows 11, installed by the installer); .NET Framework 4.7.2 or later for the hardware sensors (built into Windows 10 1803+ and Windows 11). Optional: the PawnIO driver for CPU temperatures (`winget install -e --id namazso.PawnIO`).
+
+## Privacy
+
+Everything runs on your PC. Mr-Aurevo-X runs no server for SoftTunes and collects nothing.
+
+- Update check (on by default, can be turned off in About): one HTTPS request to `api.github.com` at startup. GitHub sees your IP address and the app name and version.
+- DNS presets change the DNS servers Windows uses, only when you apply one.
+- Local files: `%LOCALAPPDATA%\SoftTunes` (settings, logs, sessions, undo journal) and `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json` (language, accent, update check). Uninstalling keeps them: delete them to erase everything.
+
+Full details: [PRIVACY.md](PRIVACY.md).
+
+## Build from source
+
+Requirements: Windows 10 / 11 x64, Python 3.13, and Inno Setup 6.3 or later for the installer (`winget install JRSoftware.InnoSetup`).
 
 ```bat
-tools\build_opti.bat         :: PyInstaller onefile -> dist\SoftTunes.exe
-tools\build_opti.bat setup   :: + Inno Setup 6 installer -> dist\SoftTunes-Setup-<version>.exe
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt -r requirements-build.txt
+tools\download_lhm.bat
+tools\download_presentmon.bat
+.venv\Scripts\python -m unittest discover -s tests
+tools\build_opti.bat setup
 ```
 
-The version comes from `version.json` (exe version resource and installer). The installer needs Inno Setup 6.3+ (`winget install JRSoftware.InnoSetup`); settings are in `installer/installer.json`.
+`tools\download_lhm.bat` and `tools\download_presentmon.bat` download LibreHardwareMonitor 0.9.6 and PresentMon 2.3.1 from their GitHub releases and check their SHA-256.
 
-## Release history
+`tools\build_opti.bat` builds `dist\SoftTunes\` with PyInstaller in one-folder mode: `SoftTunes.exe` and an `_internal` folder with the UI, the PowerShell backend and the `bin\` tools. Nothing is unpacked to `%TEMP%` at startup. With `setup` it also builds `dist\SoftTunes-Setup-<version>.exe`, which installs that folder to Program Files, and the portable `dist\SoftTunes.zip` (with `packaging\README.txt`). The version comes from `version.json`; `installer\installer.json` holds the installer settings (never change the AppId).
 
-- **v2.0.8**: the About dialog and header show the real app version (they still said 2.0.0); smaller, cleaner build from a dedicated build environment.
-- **v2.0.7**: uninstall and upgrade no longer leave `SoftTunes.exe` behind when SoftTunes is still running as admin; the installer asks you to close it first instead.
-- **v2.0.6**: legal texts resynced (product-neutral Terms, Privacy, notices, Trademark with the SoftTunes name; French license summary); installer kit 1.1.0 (closes only this app's process before upgrade); exe version resource generated from `version.json`; English-only README.
-- **v2.0.5**: Windows installer (Inno Setup) replaces the zip; legal texts use the SoftTunes product name.
-- **v2.0.4**: Discord + crypto tip modal (copy addresses); PayPal / Revolut removed.
-- **v2.0.2**: onefile zip like the hubs (one exe, no `_internal` / `host` / `api` folder).
-- **v2.0.1**: runtime-only zip; launch from Downloads fixed (pythonnet Mark-of-the-Web crash).
-- **v2.0.0**: Void Glow UI (confirms, update banner, chrome); honest live state for session / NVIDIA (power, PL, Soft OC); About page (legal, local paths, GitHub update opt-out); FPS HUD color presets.
+Run from source: `Lancer.cmd` (UAC prompt).
 
-Release channels: `RELEASES.md`. Older notes: `RELEASE-NOTES-*.md`.
+## Support the project
+
+If SoftTunes is useful to you, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+
+## Security
+
+SoftTunes runs with administrator rights, so security reports matter. Please report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-Read-only public distribution: no pull requests or issues (`CONTRIBUTING.md`).
-
-## Support
-
-Optional tips (SoftTunes stays free):
-
-[![Discord](https://img.shields.io/badge/Discord-Mr--Aurevo--X-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=050807)](https://discord.com/users/406891052516114442)
-[![Crypto](https://img.shields.io/badge/Crypto-tips-f7931a?style=for-the-badge&logo=bitcoin&logoColor=050807&labelColor=050807)](https://github.com/Mr-Aurevo-X#user-content-support)
+Issues are welcome (bugs, ideas); pull requests are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-SoftTunes is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). See [NOTICE](NOTICE) for the required notice and third-party components, and [TRADEMARK.md](TRADEMARK.md) for the name and logo. A French informative translation is in `LICENSE.fr.md`.
+SoftTunes is free software under the GNU General Public License, version 3 or later: GPL-3.0-or-later, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); name and logo in [TRADEMARK.md](TRADEMARK.md). Version history: [CHANGELOG.md](CHANGELOG.md).
+
+Versions 2.0.8 and earlier were released under the PolyForm Noncommercial License 1.0.0 and stay under that licence.
+
+SoftTunes is provided as is, without warranty of any kind. It changes Windows settings at your own risk; every change it records can be undone from the History page.
 
 ---
 
-Dreamed by **Mr-Aurevo-X**. Cursor built the dream.
+https://mr-aurevo-x.github.io

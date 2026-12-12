@@ -8,7 +8,8 @@ Each release carries:
 
 | Asset | What it is |
 |:--|:--|
-| `SoftTunes-Setup-<version>.exe` | **Recommended.** Inno Setup installer: Start-menu shortcut, uninstaller. The app is a self-contained build (PyInstaller): no Python install needed. |
+| `SoftTunes-Setup-<version>.exe` | **Recommended.** Inno Setup installer: installs to Program Files, Start-menu shortcut, uninstaller. The app is a self-contained build (PyInstaller, one folder): no Python install needed. |
+| `SoftTunes.zip` | Portable version: the same `SoftTunes` folder. SoftTunes runs as administrator and an extracted folder can usually be changed by any program of your session: prefer the installer. |
 
 Updates are never installed silently: when the optional version check finds a newer release, the app tells you and you choose what to do. Each release note lists the SHA-256 of every asset.
 
@@ -22,7 +23,7 @@ Prerelease tags named `*-beta.*` (GitHub prerelease flag). Expect breakage. Not 
 
 ## Nightly / Dev
 
-Convention only: `nightly-YYYYMMDD`. No public automated nightly pipeline in this inner-source model. Dev builds stay with the owner.
+Convention only: `nightly-YYYYMMDD`. There is no automated nightly build: build from source to test the latest code.
 
 ## Isolation
 
