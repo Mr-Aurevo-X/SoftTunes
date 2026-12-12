@@ -166,7 +166,7 @@ class BackendTests(unittest.TestCase):
             self.data,
         )
         self.assertIn("RESULT=False", out)
-        self.assertIn("non sign", out)
+        self.assertIn("not replayed", out)
 
     def test_service_outside_list_is_skipped(self) -> None:
         out = run_backend(
