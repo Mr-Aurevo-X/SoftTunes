@@ -1,0 +1,45 @@
+# Changelog
+
+## 2.1.0
+
+- License changed to GPL-3.0-or-later. Versions 2.0.8 and earlier stay under the PolyForm Noncommercial License 1.0.0.
+- Installs to Program Files (one folder, nothing unpacked to `%TEMP%`), with the same AppId and data folder. A copy installed per user by an older version is detected: the installer tells you to uninstall it from Settings › Apps (your settings are kept).
+- Undo entries saved by a version before 2.1.0 are no longer replayed: they are unsigned, and the History page now says why (new entries are signed).
+- Security: the elevated host and the PowerShell backend accept only known actions, start system tools from system folders, refuse junctions and links, and expose no host object to the page.
+- Removed features that were no longer reachable or maintained: app debloat, timer resolution, process priority, game profiles, network TCP tweaks.
+- Title bar: the window buttons are no longer covered by the resize edges, maximise follows the real window state, the window keeps its size after a restore, dialogs are centred.
+- Everything visible is in French and English, including backend and FPS capture messages.
+- Crypto donations: clearer wording (voluntary, not a license fee), XLM marked "no memo" and XRP "no tag"; third-party notices and GPL texts in the app.
+- New portable `SoftTunes.zip` next to the installer (the installer is recommended).
+
+## 2.0.8
+
+- The About dialog and header show the real app version; smaller build from a dedicated build environment.
+
+## 2.0.7
+
+- Uninstall and upgrade no longer leave `SoftTunes.exe` behind when SoftTunes is still running as admin; the installer asks you to close it first.
+
+## 2.0.6
+
+- Legal texts resynced; installer kit 1.1.0; exe version resource generated from `version.json`.
+
+## 2.0.5
+
+- Windows installer (Inno Setup) replaces the zip.
+
+## 2.0.4
+
+- Discord and crypto tip dialog (copy addresses).
+
+## 2.0.2
+
+- One-file build.
+
+## 2.0.1
+
+- Runtime-only zip; launch from Downloads fixed (Mark-of-the-Web).
+
+## 2.0.0
+
+- Void Glow UI (confirmations, update banner, title bar); live state for session and NVIDIA settings; About page (legal, local paths, update check opt-out); FPS HUD color presets.
