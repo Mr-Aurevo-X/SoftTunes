@@ -5,7 +5,7 @@
 """SoftTunes About helpers — support URLs, update opt-out, labeled local paths (hub contract)."""
 from __future__ import annotations
 
-import hub_update
+import donations
 import shell_open
 
 import json
@@ -254,11 +254,11 @@ def open_support_url(kind: str) -> dict[str, Any]:
 
 
 def list_crypto_donations() -> dict[str, Any]:
-    return hub_update.list_crypto_donations()
+    return donations.list_crypto_donations()
 
 
 def copy_crypto_address(asset_id: str) -> dict[str, Any]:
-    return hub_update.copy_crypto_address(asset_id)
+    return donations.copy_crypto_address(asset_id)
 
 
 def about_local_paths(app_dir: Path | None = None) -> dict[str, Any]:

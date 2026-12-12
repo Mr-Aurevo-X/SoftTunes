@@ -36,7 +36,7 @@ hiddenimports = [
     "window_chrome",
     "confirm_gate",
     "motw_unblock",
-    "hub_update",
+    "donations",
 ]
 # Keep only what runs on Windows: skip the packages' own PyInstaller hook folders
 # (they import PyInstaller/setuptools/pefile) and pywebview's non-Windows backends.

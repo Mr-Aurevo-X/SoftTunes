@@ -342,7 +342,6 @@
       refreshPower().catch(() => {});
       refreshGameMode().catch(() => {});
       refreshBoost().catch(() => {});
-      refreshProfiles().catch(() => {});
       restoreSessionOpts();
     }
     if (resolved === "sessions") refreshSessions().catch(() => {});
@@ -1025,30 +1024,6 @@
       .join("") || '<div class="muted">—</div>';
   }
 
-  async function refreshProfiles() {
-    const d = await run("getProfiles", {});
-    const profiles = d.profiles || [];
-    const list = $("#profileList");
-    if (!list) return;
-    list.innerHTML = profiles.length
-      ? profiles.map(
-        (p) =>
-          `<li><button type="button" class="btn accent" style="height:28px;font-size:0.75rem;margin-right:8px" data-apply="${esc(p.name)}" title="${esc(lang === "en" ? "Apply and launch" : "Appliquer et lancer")}">▶</button>${esc(p.name)} <span class="muted">${esc(p.exePath || "")}</span></li>`
-      ).join("")
-      : `<li class="muted">${lang === "en" ? "No saved games" : "Aucun jeu enregistré"}</li>`;
-    $$("#profileList [data-apply]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        try {
-          const r = await runJob("applyProfile", { name: btn.dataset.apply, launch: true });
-          log(r.Message || (lang === "en" ? "Profile applied" : "Profil appliqué"), "ok");
-          await refreshHealth();
-        } catch (e) {
-          log(String(e.message || e), "err");
-        }
-      });
-    });
-  }
-
   async function refreshSessions() {
     const d = await run("getSessions", {});
     $("#sessionList").innerHTML = (d.sessions || [])
@@ -1536,33 +1511,6 @@
         const seg = ev.target.closest("[data-lang]");
         if (!seg || !langSwitch.contains(seg)) return;
         setLang(seg.getAttribute("data-lang") === "en" ? "en" : "fr").catch(() => {});
-      });
-    }
-
-    const btnFindGames = $("#btnFindGames");
-    if (btnFindGames) {
-      btnFindGames.addEventListener("click", async () => {
-        try {
-          const d = await runJob("findGames", {});
-          const games = d.games || [];
-          $("#gameList").innerHTML = games.length
-            ? games.map(
-              (g) =>
-                `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" data-save="${encodeURIComponent(g.name)}" data-path="${encodeURIComponent(g.path)}" title="+">+</button>${esc(g.name)}</li>`
-            ).join("")
-            : `<li class="muted">${lang === "en" ? "No game found" : "Aucun jeu trouvé"}</li>`;
-          $$("#gameList [data-save]").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const name = decodeURIComponent(btn.dataset.save);
-              const exePath = decodeURIComponent(btn.dataset.path);
-              await run("saveProfile", { name, exePath, settings: collectSessionSettings() });
-              log(`${lang === "en" ? "Saved for" : "Enregistré pour"} ${name}`, "ok");
-              await refreshProfiles();
-            });
-          });
-        } catch (e) {
-          log(e.message, "err");
-        }
       });
     }
 

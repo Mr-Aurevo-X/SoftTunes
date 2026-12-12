@@ -42,10 +42,6 @@ foreach ($modName in @(
         'Visual.ps1'
         'Services.ps1'
         'Startup.ps1'
-        'Debloat.ps1'
-        'Timer.ps1'
-        'Priority.ps1'
-        'GameProfiles.ps1'
         'SoftPerf.ps1'
         'SoftOc.ps1'
     )) {
@@ -220,13 +216,6 @@ try {
             Add-OptiSession -Action 'setDns' -Result $r -LogPath $Global:OptiCurrentLog | Out-Null
             Ok $r
         }
-        'setNetworkTweaks' {
-            $r = Set-OptiNetworkTweaks -TcpGaming:([bool]$p.tcpGaming) -LogPath $Global:OptiCurrentLog
-            Add-OptiSession -Action 'setNetworkTweaks' -Result $r -LogPath $Global:OptiCurrentLog | Out-Null
-            Ok $r
-        }
-
-        'getVisual' { Ok (Get-OptiVisualSettings) }
         'setVisual' {
             $r = Set-OptiVisualGaming `
                 -ReduceEffects:([bool]($p.reduceEffects -ne $false)) `
@@ -251,25 +240,6 @@ try {
             $r = Disable-OptiStartupItems -Items $items -LogPath $Global:OptiCurrentLog
             Add-OptiSession -Action 'disableStartup' -Result $r -LogPath $Global:OptiCurrentLog | Out-Null
             Ok $r
-        }
-
-        'scanBloat' { Ok @{ apps = @(Get-OptiBloatCandidates) } }
-        'removeBloat' {
-            Fail 'Action desactivee (removeBloat).'
-        }
-
-        'setTimer' {
-            Fail 'Action desactivee (setTimer).'
-        }
-        'clearTimer' {
-            Fail 'Action desactivee (clearTimer).'
-        }
-
-        'setPriority' {
-            Fail 'Action desactivee (setPriority).'
-        }
-        'setMmcs' {
-            Fail 'Action desactivee (setMmcs).'
         }
 
         'getSoftPerf' { Ok (Get-OptiSoftPerf) }
@@ -315,20 +285,6 @@ try {
             Ok $r
         }
 
-        'findGames' { Ok @{ games = @(Find-OptiGameExecutables) } }
-        'getProfiles' { Ok @{ profiles = @(Get-OptiGameProfiles); last = (Get-OptiLastProfile) } }
-        'saveProfile' {
-            $settings = @{}
-            if ($p.settings) {
-                $p.settings.PSObject.Properties | ForEach-Object { $settings[$_.Name] = $_.Value }
-            }
-            $entry = Upsert-OptiGameProfile -Name ([string]$p.name) -ExePath ([string]$p.exePath) -Settings $settings
-            Ok $entry
-        }
-        'applyProfile' {
-            Fail 'Action desactivee (applyProfile).'
-        }
-
         'getSessions' { Ok @{ sessions = @(Get-OptiSessions) } }
         'getUndoList' { Ok @{ items = @(Get-OptiUndoList) } }
         'runUndo' {
@@ -352,10 +308,6 @@ try {
                 -LogPath $Global:OptiCurrentLog
             Add-OptiSession -Action 'applySessionPreset' -Result $r -LogPath $Global:OptiCurrentLog | Out-Null
             Ok $r
-        }
-
-        'applyGamingPreset' {
-            Fail 'Action desactivee (applyGamingPreset).'
         }
 
         default { Fail "Action inconnue: $action" }

@@ -199,5 +199,34 @@ class BackendTests(unittest.TestCase):
         self.assertFalse((cache / "link").exists())
 
 
+class ExposedApiTests(unittest.TestCase):
+    """pywebview exposes every public method and walks every public object attribute."""
+
+    EXPECTED = {
+        "cancel_action", "check_latest_release", "copy_crypto_address", "get_about_local_paths",
+        "get_action_progress", "get_action_result", "get_fps_overlay_status", "get_fps_sample",
+        "get_overlay_config", "get_suite_accent", "get_suite_language", "get_suite_settings",
+        "get_update_check_pref", "get_window_bounds", "list_crypto_donations", "open_release_page",
+        "open_support_url", "open_url", "prepare_action", "run", "set_overlay_config",
+        "set_suite_language", "set_update_check_pref", "set_window_bounds", "start_action",
+        "start_fps_monitor", "start_fps_overlay", "stop_fps_monitor", "stop_fps_overlay",
+        "window_close", "window_minimize", "window_start_drag", "window_start_resize",
+        "window_toggle_maximize",
+    }
+
+    def test_only_the_page_api_is_exposed(self) -> None:
+        api = opti_host.Api(ROOT, Path(tempfile.mkdtemp()))
+        exposed = {name for name in dir(api) if not name.startswith("_")}
+        self.assertEqual(exposed, self.EXPECTED)
+        for name in exposed:
+            self.assertTrue(callable(getattr(api, name)), name)
+
+    def test_removed_actions_are_refused(self) -> None:
+        api = opti_host.Api(ROOT, Path(tempfile.mkdtemp()))
+        for action in ("saveProfile", "applyProfile", "removeBloat", "setNetworkTweaks", "setTimer"):
+            self.assertIn("inconnue", api.run(action, {})["error"])
+            self.assertIn("inconnue", api.prepare_action(action, {})["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

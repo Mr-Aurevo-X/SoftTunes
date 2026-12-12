@@ -169,14 +169,11 @@ HUB_SETTINGS_DIR = "PCCommand"
 ADMIN_ACTIONS = frozenset({
     "createRestorePoint",
     "setServices",
-    "removeBloat",
-    "setMmcs",
     "setSoftPerfOs",
     "setNvidiaPowerLimit",
     "resetSoftPerf",
     "setNvidiaClocks",
     "resetNvidiaClocks",
-    "applyGamingPreset",
     "applySessionPreset",
     "disableStartup",
     "runUndo",
@@ -205,16 +202,26 @@ GATED_ACTIONS = frozenset({
     "runCleanup",
 })
 
-# Orphan / high-risk actions removed from UI — refuse at host.
-DISABLED_ACTIONS = frozenset({
-    "removeBloat",
-    "setMmcs",
-    "setTimer",
-    "clearTimer",
-    "setPriority",
-    "applyGamingPreset",
-    "applyProfile",
+# Read-only actions the page may call without a confirmation.
+READ_ACTIONS = frozenset({
+    "ping",
+    "getHealth",
+    "getPowerPlans",
+    "getGameMode",
+    "getBoostStatus",
+    "scanCleanup",
+    "getDnsPresets",
+    "getServices",
+    "getStartup",
+    "getSoftPerf",
+    "getSoftOc",
+    "openAfterburner",
+    "openAmdSoftware",
+    "getSessions",
+    "getUndoList",
 })
+
+KNOWN_ACTIONS = READ_ACTIONS | GATED_ACTIONS
 
 URL_ALLOWLIST = frozenset({
     "https://www.msi.com/Landing/afterburner",
@@ -303,8 +310,8 @@ class Api(WindowChromeMixin):
 
     def prepare_action(self, action: str, payload: dict | None = None) -> dict:
         act = str(action or "").strip()
-        if act in DISABLED_ACTIONS:
-            return {"ok": False, "error": f"Action desactivee: {act}", "token": None}
+        if act not in KNOWN_ACTIONS:
+            return {"ok": False, "error": f"Action inconnue: {act}", "token": None}
         if act not in GATED_ACTIONS:
             return {"ok": False, "error": f"action non gatee: {act}", "token": None}
         try:
@@ -314,8 +321,8 @@ class Api(WindowChromeMixin):
 
     def _require_gate(self, action: str, payload: dict | None, token: str | None) -> dict | None:
         act = str(action or "").strip()
-        if act in DISABLED_ACTIONS:
-            return {"ok": False, "error": f"Action desactivee: {act}", "data": None}
+        if act not in KNOWN_ACTIONS:
+            return {"ok": False, "error": f"Action inconnue: {act}", "data": None}
         if act not in GATED_ACTIONS:
             return None
         if not token:
@@ -617,16 +624,6 @@ class Api(WindowChromeMixin):
             if not self._job_result:
                 return {"ok": False, "error": "Aucun résultat", "data": None}
             return self._job_result
-
-    def is_admin(self) -> bool:
-        return is_admin()
-
-    def request_elevation(self) -> dict:
-        """Re-launch elevated (UAC). Current process should exit after True."""
-        if is_admin():
-            return {"ok": True, "alreadyAdmin": True}
-        ok = elevate_self()
-        return {"ok": bool(ok), "elevating": bool(ok), "alreadyAdmin": False}
 
     def start_fps_monitor(self) -> dict:
         try:

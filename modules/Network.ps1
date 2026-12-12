@@ -71,30 +71,3 @@ function Set-OptiDnsPreset {
     Write-OptiLog -Message ("DNS preset {0} on: {1}" -f $PresetId, ($applied -join ', ')) -LogPath $LogPath -Level OK
     return @{ Success = $true; Message = "DNS: $($preset.name)"; adapters = $applied; preset = $preset }
 }
-
-function Set-OptiNetworkTweaks {
-    param(
-        [bool]$TcpGaming = $false,
-        [string]$LogPath
-    )
-    if (-not $TcpGaming) {
-        return @{ Success = $true; Message = 'Aucun tweak TCP demandé'; applied = @() }
-    }
-    Write-OptiProgress -Percent 40 -Phase 'Réseau' -Detail 'Tweaks TCP (opt-in)...'
-    # Soft / documented netsh tweaks — reversible via netsh reset note in undo
-    $applied = @()
-    try {
-        netsh int tcp set global autotuninglevel=normal 2>$null | Out-Null
-        $applied += 'autotune=normal'
-    } catch { }
-    try {
-        netsh int tcp set global chimney=disabled 2>$null | Out-Null
-        $applied += 'chimney=disabled'
-    } catch { }
-    try {
-        # Nagle off for interactive — via TcpAckFrequency on interfaces is heavy; skip aggressive registry
-        $null = New-OptiUndoSnapshot -Name 'network-tcp' -Data @{ note = 'netsh int tcp reset may be needed'; applied = $applied }
-    } catch { }
-    Write-OptiLog -Message ("TCP tweaks: {0}" -f ($applied -join ', ')) -LogPath $LogPath -Level OK
-    return @{ Success = $true; Message = 'Tweaks TCP gaming légers appliqués'; applied = $applied; warning = 'Opt-in: utilise netsh int tcp reset pour revenir aux défauts si besoin.' }
-}
