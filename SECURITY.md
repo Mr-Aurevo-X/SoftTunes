@@ -35,8 +35,9 @@ chose to change, and SmartScreen warnings on the unsigned binaries.
   the optional update check to `api.github.com` (see PRIVACY.md).
 - The build is one folder (PyInstaller onedir), never a one-file exe that
   unpacks itself to `%TEMP%`. The installer always puts it in Program Files,
-  which only an administrator can change. Elevated, the WebView2 profile also
-  lives in that folder (`webview\`) instead of `%TEMP%`.
+  which only an administrator can change. The WebView2 profile is per user, in
+  `%LOCALAPPDATA%\SoftTunes\WebView2` (never in `%TEMP%`); SoftTunes does not
+  start if that path goes through a junction or link.
 - The portable zip is for people who cannot use the installer: the folder
   where it is extracted can usually be changed by any program of the session,
   which could then act with SoftTunes' admin rights. Use the installer.

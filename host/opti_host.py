@@ -60,23 +60,17 @@ def ui_dir() -> Path:
     return resource_dir() / "ui"
 
 
-def webview_storage_dir() -> Path | None:
-    """WebView2 profile folder for the elevated exe, or None for pywebview's default.
+def webview_storage_dir() -> Path:
+    """WebView2 profile of this user: %LOCALAPPDATA%\\SoftTunes\\WebView2.
 
-    By default the profile goes to %TEMP%, which programs without admin rights can
-    write to, while the WebView2 processes of an elevated SoftTunes run as admin.
-    Installed in Program Files, the exe keeps it in its own folder, where only an
-    admin can write.
+    Never next to the exe (WebView2 cannot write in Program Files and stops) and
+    never in %TEMP%. Like every admin write in the profile, the path must not go
+    through a junction or link: if it does, SoftTunes does not start.
     """
-    if not getattr(sys, "frozen", False) or not is_admin():
-        return None
-    folder = app_dir() / "webview"
-    try:
-        folder.mkdir(exist_ok=True)
-    except OSError:
-        return None
-    if folder.is_symlink() or not os.access(folder, os.W_OK):
-        return None
+    folder = softtunes_data_dir() / "WebView2"
+    assert_safe_user_path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    assert_safe_user_path(folder)
     return folder
 
 
@@ -744,11 +738,11 @@ def main() -> None:
 
     main_win.events.before_load += _require_bridge_guard
     apply_webview_settings(getattr(webview, "settings", None))
-    storage = webview_storage_dir()
-    if storage is not None:
-        webview.start(gui="edgechromium", debug=False, private_mode=True, storage_path=str(storage))
-    else:
-        webview.start(gui="edgechromium", debug=False)
+    try:
+        storage = webview_storage_dir()
+    except OSError as exc:
+        raise SystemExit(f"WebView2 profile folder refused: {exc}") from exc
+    webview.start(gui="edgechromium", debug=False, private_mode=True, storage_path=str(storage))
 
 if __name__ == "__main__":
     main()
