@@ -64,16 +64,17 @@ class HostTests(unittest.TestCase):
             ):
                 self.assertEqual(opti_host.ui_dir(), Path(tmp) / "ui")
 
-    def test_elevated_install_keeps_webview_profile_next_to_the_exe(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            app = Path(tmp) / "Program Files" / "SoftTunes"
-            app.mkdir(parents=True)
-            with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(
-                opti_host, "is_admin", return_value=True
-            ), mock.patch.object(opti_host, "app_dir", return_value=app), mock.patch.object(
-                opti_host, "softtunes_data_dir", side_effect=AssertionError("no user folder when elevated")
-            ):
-                self.assertEqual(opti_host.webview_storage_dir(), app / "webview")
+    def test_elevated_profile_goes_to_program_data_never_the_app_folder(self) -> None:
+        sentinel = Path(r"C:\ProgramData\Mr-Aurevo-X\SoftTunes\WebView2\S-1-5-21-1")
+        with mock.patch.object(opti_host, "is_admin", return_value=True), mock.patch.object(
+            opti_host.webview_profile, "elevated_profile_dir", return_value=sentinel
+        ) as made, mock.patch.object(
+            opti_host, "softtunes_data_dir", side_effect=AssertionError("no user folder when elevated")
+        ):
+            for frozen in (False, True):
+                with mock.patch.object(sys, "frozen", frozen, create=True):
+                    self.assertEqual(opti_host.webview_storage_dir(), sentinel)
+        self.assertEqual(made.call_count, 2)
 
     def test_not_elevated_profile_is_per_user_never_temp(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,26 +82,46 @@ class HostTests(unittest.TestCase):
             with mock.patch.object(opti_host, "is_admin", return_value=False), mock.patch.object(
                 opti_host, "softtunes_data_dir", return_value=local
             ):
-                for frozen in (False, True):
-                    with mock.patch.object(sys, "frozen", frozen, create=True):
-                        self.assertEqual(opti_host.webview_storage_dir(), local / "WebView2")
+                self.assertEqual(opti_host.webview_storage_dir(), local / "WebView2")
         real = os.path.abspath(str(opti_host.softtunes_data_dir())).lower()
         self.assertTrue(real.startswith(os.path.abspath(os.environ["LOCALAPPDATA"]).lower()))
         self.assertFalse(real.startswith(os.path.abspath(tempfile.gettempdir()).lower()))
 
-    def test_webview_profile_refused_through_a_junction(self) -> None:
+    def test_not_elevated_profile_refused_through_a_junction(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            app = Path(tmp) / "SoftTunes"
+            local = Path(tmp) / "SoftTunes"
             target = Path(tmp) / "elsewhere"
-            app.mkdir()
+            local.mkdir()
             target.mkdir()
-            subprocess.run(["cmd", "/c", "mklink", "/J", str(app / "webview"), str(target)], check=True, capture_output=True)
-            with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(
-                opti_host, "is_admin", return_value=True
-            ), mock.patch.object(opti_host, "app_dir", return_value=app):
+            subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(local / "WebView2"), str(target)], check=True, capture_output=True
+            )
+            with mock.patch.object(opti_host, "is_admin", return_value=False), mock.patch.object(
+                opti_host, "softtunes_data_dir", return_value=local
+            ):
                 with self.assertRaises(OSError):
                     opti_host.webview_storage_dir()
-            os.rmdir(app / "webview")
+            os.rmdir(local / "WebView2")
+
+    def test_elevated_profile_is_not_deleted_on_close(self) -> None:
+        class FakeEdgeChrome:
+            def clear_user_data(self) -> None:
+                raise AssertionError("pywebview rmtree as admin")
+
+        module = type(sys)("fake_edgechromium")
+        module.EdgeChrome = FakeEdgeChrome
+        with mock.patch.object(opti_host, "is_admin", return_value=True):
+            self.assertTrue(opti_host.keep_profile_on_close(module))
+        FakeEdgeChrome().clear_user_data()  # no longer deletes anything
+        with mock.patch.object(opti_host, "is_admin", return_value=False):
+            self.assertFalse(opti_host.keep_profile_on_close(module))
+
+    def test_pywebview_cleanup_is_the_one_we_turn_off(self) -> None:
+        import webview
+
+        source = (Path(webview.__file__).parent / "platforms" / "edgechromium.py").read_text(encoding="utf-8")
+        self.assertIn("def clear_user_data(self):", source)
+        self.assertIn("shutil.rmtree(self.user_data_folder)", source)
 
     def test_ui_guard_allows_only_ui_files(self) -> None:
         root = ROOT / "ui"

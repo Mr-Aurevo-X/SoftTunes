@@ -13,9 +13,10 @@ SoftTunes has no server, no account, no analytics and no telemetry. The publishe
 - Settings, logs, sessions, the undo journal and the FPS overlay layout: `%LOCALAPPDATA%\SoftTunes`.
 - Shared preferences of the Mr-Aurevo-X apps (accent color, language, update check on or off): `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
 - The key that signs the undo journal: `HKLM\SOFTWARE\SoftTunes` (readable by administrators only).
+- The WebView2 folder of the window: `%ProgramData%\Mr-Aurevo-X\SoftTunes\WebView2\<your Windows account ID>` when SoftTunes runs as administrator (always, once installed), in folders only administrators can change; `%LOCALAPPDATA%\SoftTunes\WebView2` otherwise. It holds the window engine's working files; it runs in private mode, so no browsing data is kept there.
 - Frame times (PresentMon), hardware sensors (LibreHardwareMonitor) and `nvidia-smi` readings are read locally and are not sent anywhere.
 
-Uninstalling removes the program and that registry key. Your data folder is kept: delete `%LOCALAPPDATA%\SoftTunes` yourself to remove it.
+Uninstalling removes the program and that registry key. Your data folders are kept: to erase everything, delete `%LOCALAPPDATA%\SoftTunes` and `%ProgramData%\Mr-Aurevo-X\SoftTunes` (administrator rights needed), and `user-settings.json` if no other Mr-Aurevo-X app uses it.
 
 ## 3. Network
 

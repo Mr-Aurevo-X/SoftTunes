@@ -40,9 +40,9 @@ class AdminInstallTests(unittest.TestCase):
         code = iss[iss.index("[Code]"):]
         self.assertNotIn("UninstallString", code)
 
-    def test_uninstall_removes_webview_profile_and_key(self) -> None:
+    def test_uninstall_removes_signing_key_and_no_profile_in_app(self) -> None:
         custom = (ROOT / "installer" / "softtunes-custom.iss").read_text(encoding="utf-8")
-        self.assertIn('Name: "{app}\\webview"', custom)
+        self.assertNotIn('{app}\\webview', custom)
         self.assertIn('Subkey: "Software\\SoftTunes"; Flags: dontcreatekey uninsdeletekey', custom)
         self.assertNotIn("{localappdata}\\SoftTunes", custom)
 

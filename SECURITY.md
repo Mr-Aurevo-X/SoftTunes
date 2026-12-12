@@ -35,11 +35,14 @@ chose to change, and SmartScreen warnings on the unsigned binaries.
   the optional update check to `api.github.com` (see PRIVACY.md).
 - The build is one folder (PyInstaller onedir), never a one-file exe that
   unpacks itself to `%TEMP%`. The installer always puts it in Program Files,
-  which only an administrator can change. SoftTunes always runs elevated, so its
-  WebView2 profile stays in that folder (`webview\`), never in `%TEMP%` nor in a
-  folder the user can change: an elevated process does not write or delete
-  WebView2 data where a junction could redirect it. SoftTunes does not start if
-  that folder is a junction or link.
+  which only an administrator can change. WebView2 drops the admin rights of
+  its own processes, so its profile cannot live there: elevated, it goes to
+  `%ProgramData%\Mr-Aurevo-X\SoftTunes\WebView2\<your SID>`. SoftTunes creates
+  each folder on the way with rights only SYSTEM and administrators can change
+  and refuses to start if one is a link or is owned by anyone else; only the
+  last one lets your account write inside it, for WebView2. SoftTunes never
+  writes or deletes inside it (pywebview's cleanup on close is turned off).
+  Never `%TEMP%`.
 - The portable zip is for people who cannot use the installer: the folder
   where it is extracted can usually be changed by any program of the session,
   which could then act with SoftTunes' admin rights. Use the installer.

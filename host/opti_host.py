@@ -32,6 +32,7 @@ from about_support import (
     softtunes_data_dir,
 )
 import shell_open
+import webview_profile
 from webview_guard import apply_webview_settings, bridge_guard_active, install_bridge_guard, install_ui_guard
 from window_chrome import WindowChromeMixin, create_tool_window
 from confirm_gate import ConfirmGate
@@ -61,24 +62,20 @@ def ui_dir() -> Path:
 
 
 def webview_storage_dir() -> Path:
-    """WebView2 profile folder. Never %TEMP%.
+    """WebView2 profile folder, chosen by the real elevation of this process.
 
-    Installed, SoftTunes always runs elevated: the profile stays next to the exe
-    ({app}\\webview in Program Files), which only an admin can change, so an
-    elevated process never writes or deletes WebView2 data in a folder the user
-    can redirect with a junction. Not elevated (run from source), it goes to
-    %LOCALAPPDATA%\\SoftTunes\\WebView2. A reparse point refuses the start.
+    WebView2 de-elevates its own processes, so it cannot write in Program Files.
+    Elevated (the installed app always is): %ProgramData%\\Mr-Aurevo-X\\SoftTunes\\
+    WebView2\\<SID>, in folders only administrators control (webview_profile).
+    Not elevated (run from source): %LOCALAPPDATA%\\SoftTunes\\WebView2.
+    Never the program folder, never %TEMP%. Raises webview_profile.ProfileFolderError
+    or OSError when the folder cannot be used safely.
     """
-    if getattr(sys, "frozen", False) and is_admin():
-        folder = app_dir() / "webview"
-        folder.mkdir(exist_ok=True)
-        if _is_reparse_point(folder) or not os.access(folder, os.W_OK):
-            raise OSError(f"WebView2 folder not usable: {folder}")
-        return folder
+    if is_admin():
+        return webview_profile.elevated_profile_dir()
     folder = softtunes_data_dir() / "WebView2"
     assert_safe_user_path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    assert_safe_user_path(folder)
     if _is_reparse_point(folder):
         raise OSError(f"WebView2 folder is a junction or link: {folder}")
     return folder
@@ -90,6 +87,34 @@ def _is_reparse_point(path: Path) -> bool:
     except OSError:
         return True
     return path.is_symlink() or bool(attrs & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
+
+
+def keep_profile_on_close(edgechromium: Any) -> bool:
+    """Turn off pywebview's profile cleanup when elevated.
+
+    In private mode pywebview deletes the profile folder with shutil.rmtree when the
+    window closes. Elevated, that delete would run as admin inside a folder the user
+    can write to (WebView2 needs it), where a junction swapped in during the walk
+    turns it into an admin delete elsewhere. WebView2 runs InPrivate anyway: no
+    cookies, cache or storage are kept in that folder.
+    """
+    cls = getattr(edgechromium, "EdgeChrome", None)
+    if cls is None or not is_admin():
+        return False
+    cls.clear_user_data = _no_profile_cleanup
+    return True
+
+
+def _no_profile_cleanup(self: Any) -> None:
+    return None
+
+
+def _startup_error(text: str) -> None:
+    # The exe has no console: show why it stops.
+    try:
+        ctypes.windll.user32.MessageBoxW(None, text, "SoftTunes", 0x10)
+    except (AttributeError, OSError):
+        pass
 
 
 WEBVIEW2_ENV_OVERRIDES = (
@@ -753,13 +778,17 @@ def main() -> None:
             install_bridge_guard()
         if not bridge_guard_active():
             main_win.destroy()
+            return
+        if is_admin() and not keep_profile_on_close(sys.modules.get("webview.platforms.edgechromium")):
+            main_win.destroy()
 
     main_win.events.before_load += _require_bridge_guard
     apply_webview_settings(getattr(webview, "settings", None))
     try:
         storage = webview_storage_dir()
-    except OSError as exc:
-        raise SystemExit(f"WebView2 profile folder refused: {exc}") from exc
+    except (OSError, webview_profile.ProfileFolderError) as exc:
+        _startup_error(f"Dossier de données WebView2 refusé.\nWebView2 data folder refused.\n\n{exc}")
+        raise SystemExit(1) from None
     webview.start(gui="edgechromium", debug=False, private_mode=True, storage_path=str(storage))
 
 if __name__ == "__main__":
