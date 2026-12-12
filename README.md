@@ -33,7 +33,6 @@ SoftTunes runs as administrator (UAC prompt at launch): power plans, services an
 Get the latest version from [Releases](https://github.com/Mr-Aurevo-X/SoftTunes/releases/latest):
 
 - **`SoftTunes-Setup-<version>.exe`**: the installer (recommended). It installs to Program Files (UAC prompt), adds a Start menu shortcut and an uninstaller (Windows Settings › Apps), and installs WebView2 if it is missing. To update, run the newer installer: your settings stay. If you had a version before 2.1.0 (installed per user), the installer tells you to uninstall that older copy from Settings › Apps.
-- **`SoftTunes.zip`**: the portable version. Unzip the whole `SoftTunes` folder, then run `SoftTunes.exe` (keep the `_internal` folder next to it). **Prefer the installer**: SoftTunes runs as administrator, and an unzipped folder can usually be changed by any program of your session, which could then act with those rights. Program Files cannot.
 
 Check the download against the SHA-256 published with the release:
 
