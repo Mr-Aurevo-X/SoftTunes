@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.1
+
+- Security: the page can no longer swap the window object the app controls.
+- French: Windows features use their official French names (« Mode Jeu », « Assistant de concentration »), and the tips say « Anti-triche » and « Saccades ».
+- English: "Copy URL" and "Crypto tips", like the other apps.
+- Legal: the in-app terms now say they are governed by Belgian law, like `TERMS.md`; About states the GPL, the source link and the absence of warranty.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.0
 
 - License changed to GPL-3.0-or-later. Versions 2.0.8 and earlier stay under the PolyForm Noncommercial License 1.0.0.
