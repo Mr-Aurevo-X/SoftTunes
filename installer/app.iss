@@ -2,7 +2,8 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; =============================================================================
 ;  Mr-Aurevo-X - shared Inno Setup script for Python/PyInstaller apps
-;  Shared by the Mr-Aurevo-X apps; app-specific parts go in the CustomIss file.
+;  Shared installer kit: edit the kit, not an app's copy (the next sync replaces it).
+;  App-specific parts go in the CustomIss file and installer/installer.json.
 ;
 ;  Not meant to be compiled by hand: installer/Build-Installer.ps1 stages the
 ;  PyInstaller output, writes a generated params file and calls
@@ -112,8 +113,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; StageDir = PyInstaller output (onefile exe or onedir folder) + extra files, prepared by Build-Installer.ps1
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; InstallDeleteIss = generated [InstallDelete] list from installer.json "installDelete"
-; (old files removed from {app} before the new ones are copied).
+; InstallDeleteIss = generated [InstallDelete] / [UninstallDelete] lists from installer.json
+; "installDelete" (old files removed from {app} before the new ones are copied) and
+; "uninstallDelete" (data the app writes in {app}, removed on uninstall).
 #ifdef InstallDeleteIss
   #include InstallDeleteIss
 #endif

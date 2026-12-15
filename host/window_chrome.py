@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Mr-Aurevo-X
+﻿# Copyright (C) 2026 Mr-Aurevo-X
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
@@ -253,6 +253,13 @@ class WindowChromeMixin:
     _maximized: bool = False
     _min_size: tuple[int, int] = TOOL_MIN_SIZE
 
+    # Private on purpose: pywebview offers the page every public method of js_api,
+    # and the page must not be able to replace the window. create_tool_window() calls it;
+    # an Api that owns child tools overrides it to hand them the window too.
+    def _set_window(self, window: Any) -> None:
+        self._window = window
+        self._maximized = False
+
     def _resolve_hwnd(self) -> int:
         window = getattr(self, "_window", None)
         hwnd = window_hwnd(window)
@@ -395,6 +402,9 @@ def create_tool_window(
     js_api._window = window
     js_api._maximized = False
     js_api._min_size = tuple(min_size)
+    bind = getattr(js_api, "_set_window", None)
+    if callable(bind):
+        bind(window)
 
     def _on_loaded() -> None:
         try:
