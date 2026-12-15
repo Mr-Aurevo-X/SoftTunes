@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) 2026 Mr-Aurevo-X
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /**
  * Standalone tool frameless chrome — inject title bar + wire drag/resize.
  * Requires pywebview js_api: window_start_drag, window_start_resize,
