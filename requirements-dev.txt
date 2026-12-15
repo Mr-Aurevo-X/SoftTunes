@@ -1,0 +1,4 @@
+# Tests and lint (not bundled).
+-r requirements.txt
+pytest==9.0.3
+ruff==0.15.13

@@ -60,10 +60,11 @@ Requirements: Windows 10 / 11 x64, Python 3.13, and Inno Setup 6.3 or later for 
 
 ```bat
 python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt -r requirements-build.txt
+.venv\Scripts\pip install -r requirements-dev.txt -r requirements-build.txt
 tools\download_lhm.bat
 tools\download_presentmon.bat
-.venv\Scripts\python -m unittest discover -s tests
+.venv\Scripts\python -m pytest -q tests
+.venv\Scripts\ruff check .
 tools\build_opti.bat setup
 ```
 

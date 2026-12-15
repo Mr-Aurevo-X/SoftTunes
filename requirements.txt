@@ -1,3 +1,11 @@
-# Runtime requirements of SoftTunes (bundled into SoftTunes.exe).
-pywebview>=5.0
-pythonnet>=3.0
+# Runtime requirements of SoftTunes (bundled into SoftTunes.exe). Pinned: tools\build_opti.bat
+# installs exactly these into .venv, so every build ships the same versions.
+pywebview==6.2.1
+pythonnet==3.2.1
+# Pulled in by the packages above, pinned too.
+bottle==0.13.5
+proxy_tools==0.1.0
+clr_loader==0.3.1
+cffi==2.1.1
+pycparser==3.12
+typing_extensions==4.16.0
