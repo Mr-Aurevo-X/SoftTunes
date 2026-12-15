@@ -39,7 +39,7 @@
       btn: "Dons crypto",
     },
     en: {
-      title: "Crypto donations",
+      title: "Crypto tips",
       blurb:
         "Donations are voluntary. A donation is not a license fee: it buys no support, no update and no right. Crypto transactions cannot be reversed, so there is no refund: check the address and the network before you send. Copy the address from this table, never from a screenshot.",
       asset: "Asset",
@@ -50,7 +50,7 @@
       copied: "Address copied.",
       fail: "Could not copy.",
       empty: "No addresses available.",
-      btn: "Crypto donations",
+      btn: "Crypto tips",
     },
   };
 

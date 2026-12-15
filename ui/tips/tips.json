@@ -7,7 +7,7 @@
     },
     {
       "id": "stutter",
-      "title": "Stutter / micro-freezes",
+      "title": "Saccades / micro-freezes",
       "body": "Souvent liés à overlays, captures Game Bar, disque plein, ou plan d'alimentation économe. Essayez Cleanup shaders, fermer Game Bar, et Hautes perfs avant d'activer le timer (avancé)."
     },
     {
@@ -37,7 +37,7 @@
     },
     {
       "id": "anticheat",
-      "title": "Anti-cheat",
+      "title": "Anti-triche",
       "body": "Timer resolution et priorités process élevées peuvent être mal vus par certains anti-cheats. Gardez-les en mode Avancé et désactivez-les si un jeu se comporte mal."
     },
     {
