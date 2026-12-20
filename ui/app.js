@@ -293,8 +293,8 @@
     const stats = $("#dashStats");
     if (stats) {
       stats.innerHTML = `
-        <div class="stat"><div class="label">RAM</div><div class="value">${ramPct}%</div></div>
-        <div class="stat blue"><div class="label">CPU</div><div class="value">${h.cpuLoad || 0}%</div></div>
+        <div class="stat"><div class="label">RAM</div><div class="value">${esc(ramPct)}%</div></div>
+        <div class="stat blue"><div class="label">CPU</div><div class="value">${esc(h.cpuLoad || 0)}%</div></div>
         <div class="stat ok"><div class="label">Power</div><div class="value" style="font-size:0.95rem">${esc(power)}</div></div>
         <div class="stat warn"><div class="label">Game Mode</div><div class="value">${gm}</div></div>`;
     }
