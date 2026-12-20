@@ -262,7 +262,6 @@ KNOWN_ACTIONS = READ_ACTIONS | GATED_ACTIONS
 
 URL_ALLOWLIST = frozenset({
     "https://www.msi.com/Landing/afterburner",
-    "http://www.msi.com/Landing/afterburner",
     "https://www.amd.com/en/support/download/drivers.html",
     "https://www.amd.com/fr/support/download/drivers.html",
 })
