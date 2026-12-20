@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3
+
+Security patch release.
+
+- Security: the MSI Afterburner page now opens only over HTTPS; the plain HTTP address was removed from the allowed links.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.2
 
 Security patch release.
