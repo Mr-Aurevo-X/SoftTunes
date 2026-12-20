@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.2
+
+Security patch release.
+
+- Security: values shown in the interface are escaped before display, as protection against HTML injection.
+- Crypto tips: the dialog now works the same way in every app; the Discord and tips buttons no longer open twice per click; XRP and XLM are shown with no destination tag or memo.
+- Build: every Python dependency of the app is now pinned to an exact version.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.1
 
 - Security: the page can no longer swap the window object the app controls.
