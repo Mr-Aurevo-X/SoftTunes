@@ -664,6 +664,9 @@ body:not(.mode-advanced) .nav-btn[data-page-mode='adv'] { display: none !importa
 }
 
 /* SoftTunes 1.7 — honesty gate, readiness, session, tips */
+/* By id: the kit's standalone.css puts every other child of <body> back in the page flow. */
+#honestyGate { position: fixed; z-index: 100001; }
+#tipsModal { position: fixed; z-index: 9998; }
 .honesty-gate {
   position: fixed; inset: 0; z-index: 100001;
   display: grid; place-items: center;

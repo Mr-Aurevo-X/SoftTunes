@@ -99,5 +99,14 @@ class I18nTests(unittest.TestCase):
         self.assertEqual(sorted(keys - set(self.data["fr"])), [])
 
 
+class PageLayers(unittest.TestCase):
+    def test_layers_over_the_page_are_fixed_by_id(self):
+        """The kit (standalone.css) puts the children of <body> back in the page flow, whatever their class says."""
+        css = (ROOT / "ui" / "styles.css").read_text(encoding="utf-8")
+        for layer in ("honestyGate", "tipsModal"):
+            with self.subTest(layer=layer):
+                self.assertRegex(css, rf"#{layer} \{{\s*position: fixed;")
+
+
 if __name__ == "__main__":
     unittest.main()
