@@ -382,6 +382,40 @@ class ExposedApiTests(unittest.TestCase):
         self.assertTrue(res.get("need_confirm"))
 
 
+class CancelledJobTests(unittest.TestCase):
+    """A cancelled job's worker keeps running for a while: it must not touch the next job."""
+
+    def test_old_worker_does_not_end_the_next_job(self) -> None:
+        api = opti_host.Api(ROOT, Path(tempfile.mkdtemp()))
+        release = {"old": threading.Event(), "new": threading.Event()}
+
+        def backend(action: str, payload: dict) -> dict:
+            release[action].wait(10)
+            return {"ok": False, "error": "arrêté", "data": None} if action == "old" else {"ok": True, "data": {}}
+
+        with mock.patch.object(api, "_run_backend", side_effect=backend), mock.patch.object(
+            api, "_require_gate", return_value=None
+        ), mock.patch.object(opti_host, "action_needs_admin", return_value=False), mock.patch.object(
+            api, "_kill_current_proc"
+        ):
+            self.assertTrue(api.start_action("old")["ok"])
+            old = api._job_thread
+            api.cancel_action()
+            self.assertTrue(api.start_action("new")["ok"])
+            new = api._job_thread
+            release["old"].set()
+            old.join(10)
+            self.assertFalse(old.is_alive())
+            self.assertTrue(api.get_action_progress()["data"]["running"])
+            self.assertFalse(api.start_action("other")["ok"])
+            self.assertFalse(api.get_action_result()["ok"])
+            self.assertNotIn("arrêté", str(api.get_action_progress()))
+            release["new"].set()
+            new.join(10)
+            self.assertFalse(api.get_action_progress()["data"]["running"])
+            self.assertTrue(api.get_action_result()["ok"])
+
+
 class _FakeWindow:
     """What pywebview's js_bridge_call reads from a window, with evaluate_js recorded."""
 
@@ -469,6 +503,33 @@ class BridgeGuardTests(unittest.TestCase):
     def test_pywebview_internal_calls_needed_by_the_app(self) -> None:
         for name in ("pywebviewAsyncCallback", "pywebviewStateUpdate", "pywebviewStateDelete"):
             self.assertTrue(webview_guard.is_allowed_bridge_call(name))
+
+
+class SharedSettingsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "Mr-Aurevo-X" / "user-settings.json"
+        self.path.parent.mkdir()
+        patcher = mock.patch.object(about_support, "user_settings_path", return_value=self.path)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_unreadable_file_is_left_untouched(self) -> None:
+        for broken in (b'{"accent": "#e03545",', b'["not", "an", "object"]'):
+            self.path.write_bytes(broken)
+            self.assertFalse(about_support.set_suite_language("en")["ok"])
+            self.assertFalse(about_support.set_github_update_check(False)["ok"])
+            self.assertEqual(self.path.read_bytes(), broken)
+
+    def test_merge_keeps_unknown_keys_and_leaves_no_temp_file(self) -> None:
+        self.path.write_text('{"accent": "#e03545"}', encoding="utf-8")
+        self.assertTrue(about_support.set_suite_language("en")["ok"])
+        self.assertEqual(
+            json.loads(self.path.read_text(encoding="utf-8")),
+            {"accent": "#e03545", "language": "en"},
+        )
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], ["user-settings.json"])
 
 
 if __name__ == "__main__":

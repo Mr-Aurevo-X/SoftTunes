@@ -337,6 +337,7 @@ class Api(WindowChromeMixin):
         self._proc_lock = threading.Lock()
         self._job_thread: threading.Thread | None = None
         self._job_running = False
+        self._job_id = 0
         self._job_error: str | None = None
         self._job_result: dict[str, Any] | None = None
         self._current_proc: subprocess.Popen[str] | None = None
@@ -558,30 +559,36 @@ class Api(WindowChromeMixin):
                 "updatedAt": None,
             }
 
-    def _job_worker(self, action: str, payload: dict) -> None:
+    def _finish_job(self, job_id: int, error: str | None, result: dict[str, Any] | None) -> bool:
+        """Record a job's outcome. False when the job was cancelled or replaced meanwhile."""
+        with self._job_lock:
+            if self._job_id != job_id:
+                return False
+            self._job_error = error
+            self._job_result = result
+            return True
+
+    def _job_worker(self, action: str, payload: dict, job_id: int) -> None:
         try:
             # Gate already consumed in start_action — do not require a second token.
             res = self._run_backend(action, payload)
             if not res or not res.get("ok"):
                 err = (res or {}).get("error") or "Échec de l'action"
-                self._job_error = str(err)
-                self._job_result = None
-                self._write_progress_fallback(100, "Erreur", str(err), True, str(err))
-            else:
-                self._job_error = None
-                self._job_result = res
+                if self._finish_job(job_id, str(err), None):
+                    self._write_progress_fallback(100, "Erreur", str(err), True, str(err))
+            elif self._finish_job(job_id, None, res):
                 prog = self._read_progress_file()
                 if not prog.get("done"):
                     self._write_progress_fallback(
                         100, "Terminé", prog.get("detail") or "OK", True, None
                     )
         except Exception as exc:
-            self._job_error = str(exc)
-            self._job_result = None
-            self._write_progress_fallback(100, "Erreur", str(exc), True, str(exc))
+            if self._finish_job(job_id, str(exc), None):
+                self._write_progress_fallback(100, "Erreur", str(exc), True, str(exc))
         finally:
             with self._job_lock:
-                self._job_running = False
+                if self._job_id == job_id:
+                    self._job_running = False
 
     def start_action(
         self, action: str, payload: dict | None = None, token: str | None = None
@@ -605,11 +612,12 @@ class Api(WindowChromeMixin):
                 else:
                     return {"ok": False, "error": "Une action est déjà en cours", "data": None}
             self._job_running = True
+            self._job_id += 1
             self._job_error = None
             self._job_result = None
             self._write_progress_fallback(0, action or "Job", "Démarrage...", False, None)
             self._job_thread = threading.Thread(
-                target=self._job_worker, args=(action, payload), daemon=True
+                target=self._job_worker, args=(action, payload, self._job_id), daemon=True
             )
             self._job_thread.start()
         return {"ok": True, "error": None, "data": {"started": True}}
@@ -619,6 +627,7 @@ class Api(WindowChromeMixin):
         self._kill_current_proc()
         with self._job_lock:
             self._job_running = False
+            self._job_id += 1
             self._job_error = "Annulé"
             self._job_result = None
         self._write_progress_fallback(100, "Annulé", "Annulé par l'UI", True, "Annulé")
