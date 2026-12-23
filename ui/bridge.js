@@ -34,6 +34,9 @@
     return new RegExp(`^${parts.join("([\\s\\S]*?)")}$`);
   }
 
+  /** Text without accents: sessions saved by older versions hold a few French messages without them. */
+  const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
   /** Show a backend or host message in the UI language (table in i18n.js). */
   function trBackend(msg) {
     const text = String(msg == null ? "" : msg);
@@ -43,7 +46,7 @@
     }
     const want = uiLang();
     for (const p of backendPatterns) {
-      const m = text.match(p.reEn) || text.match(p.reFr);
+      const m = text.match(p.reEn) || text.match(p.reFr) || (fold(text) === fold(p.fr) && [text]);
       if (!m) continue;
       const values = m.slice(1);
       let i = 0;

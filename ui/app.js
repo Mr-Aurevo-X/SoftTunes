@@ -209,6 +209,15 @@
     }
   }
 
+  /** Title and subtitle of the open page. */
+  function applyPageHead() {
+    const meta = (PAGE_META[lang] || PAGE_META.fr)[currentPage] || [currentPage, ""];
+    const title = $("#pageTitle");
+    const sub = $("#pageSub");
+    if (title) title.textContent = meta[0];
+    if (sub) sub.textContent = meta[1];
+  }
+
   function applyI18n() {
     document.documentElement.lang = lang === "en" ? "en" : "fr";
     if (window.MrAurevoXSuite) {
@@ -222,6 +231,7 @@
     syncLangSwitch();
     applyGpuVendorPages();
     applyTitleBarI18n();
+    applyPageHead();
     const hint = $("#aboutUpdateHint");
     const chk = $("#chkGithubUpdates");
     if (hint && chk) {
@@ -245,11 +255,6 @@
     applyI18n();
     const aboutVer = $("#aboutVersion");
     if (aboutVer) aboutVer.textContent = `v${APP_VERSION} · ${t("versionFinal")} · ${BUILD_ORIGIN}`;
-    const meta = (PAGE_META[lang] || PAGE_META.fr)[currentPage];
-    if (meta) {
-      $("#pageTitle").textContent = meta[0];
-      $("#pageSub").textContent = meta[1];
-    }
     const dlg = $("#aboutDialog");
     if (dlg && (dlg.open || dlg.hasAttribute("open"))) {
       const active = document.querySelector(".about-legal-links [data-doc].active");
@@ -336,11 +341,7 @@
     $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === resolved));
     const el = $(`#page-${resolved}`);
     if (el) el.classList.add("active");
-    const meta = (PAGE_META[lang] || PAGE_META.fr)[resolved] || [resolved, ""];
-    const title = $("#pageTitle");
-    const sub = $("#pageSub");
-    if (title) title.textContent = meta[0];
-    if (sub) sub.textContent = meta[1];
+    applyPageHead();
     const helpBtn = $("#btnPageHelp");
     if (helpBtn) helpBtn.hidden = !(PAGE_TIPS[resolved] || []).length;
 
@@ -1047,7 +1048,7 @@
   async function refreshSessions() {
     const d = await run("getSessions", {});
     $("#sessionList").innerHTML = (d.sessions || [])
-      .map((s) => `<li>${esc(s.createdAt || "")} — ${esc(s.action)}: ${esc(s.summary || "")}</li>`)
+      .map((s) => `<li>${esc(s.createdAt || "")} — ${esc(s.action)}: ${esc(B.trBackend(s.summary))}</li>`)
       .join("") || '<li class="muted">—</li>';
     const u = await run("getUndoList", {});
     $("#undoList").innerHTML = (u.items || [])
@@ -1055,7 +1056,7 @@
         (it) =>
           it.valid === false
             ? `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" disabled title="${esc(t("undoLegacy"))}">${esc(t("undoBtn"))}</button><span class="t">${esc(it.name)}</span> <span class="muted">${esc(it.createdAt || "")} · ${esc(t("undoLegacy"))}</span></li>`
-            : `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" data-undo="${esc(it.id)}" title="${esc(it.name)}">${esc(t("undoBtn"))}</button><span class="t">${esc(it.name)}</span> <span class="muted">${esc(it.createdAt || "")}${it.summary ? ` · ${esc(it.summary)}` : ""}</span></li>`
+            : `<li><button type="button" class="btn" style="height:28px;font-size:0.75rem;margin-right:8px" data-undo="${esc(it.id)}" title="${esc(it.name)}">${esc(t("undoBtn"))}</button><span class="t">${esc(it.name)}</span> <span class="muted">${esc(it.createdAt || "")}${it.summary ? ` · ${esc(B.trBackend(it.summary))}` : ""}</span></li>`
       )
       .join("") || '<li class="muted">—</li>';
     $$("#undoList [data-undo]").forEach((btn) => {

@@ -264,7 +264,7 @@ function Invoke-OptiUndo {
             return @{
                 Success = $true
                 Partial = $true
-                Message = 'Undo boost partiel: overlays non relances automatiquement'
+                Message = 'Undo boost partiel: overlays non relancés automatiquement'
                 Restored = $noted
                 Id = $Id
             }
@@ -343,10 +343,10 @@ function Invoke-OptiUndo {
         }
         default {
             Write-OptiLog -Message "Undo kind non gere: $kind" -LogPath $LogPath -Level WARN
-            return @{ Success = $false; Message = "Undo non gere pour: $kind"; Restored = @(); Id = $Id }
+            return @{ Success = $false; Message = "Undo non géré pour: $kind"; Restored = @(); Id = $Id }
         }
     }
 
     Write-OptiLog -Message ("Undo ${Id}: {0}" -f ($restored -join ', ')) -LogPath $LogPath -Level OK
-    return @{ Success = $true; Message = "Annulation appliquee"; Restored = $restored; Id = $Id }
+    return @{ Success = $true; Message = "Annulation appliquée"; Restored = $restored; Id = $Id }
 }

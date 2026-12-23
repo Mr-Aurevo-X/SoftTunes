@@ -376,7 +376,7 @@ class Api(WindowChromeMixin):
         if not self._confirm.consume(str(token), act, payload or {}):
             return {
                 "ok": False,
-                "error": "Jeton de confirmation invalide ou expire",
+                "error": "Jeton de confirmation invalide ou expiré",
                 "data": None,
             }
         return None
@@ -730,7 +730,7 @@ class Api(WindowChromeMixin):
     def open_url(self, url: str) -> dict:
         u = (url or "").strip()
         if u not in URL_ALLOWLIST:
-            return {"ok": False, "error": "URL non autorisee"}
+            return {"ok": False, "error": "URL non autorisée"}
         try:
             shell_open.open_url(u)
             return {"ok": True, "url": u}
