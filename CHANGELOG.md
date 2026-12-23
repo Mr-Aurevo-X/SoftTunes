@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.5
+
+- New app icon.
+- Home subtitle correct at startup, round help button, history messages translated.
+- Close button translated.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.4
 
 - **The first-run notice and the tips now open on top of the page** instead of being pushed into it.

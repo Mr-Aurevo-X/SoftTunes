@@ -14,7 +14,7 @@
   const PAGE_ALIASES = I18N_ROOT.PAGE_ALIASES || {};
 
   // APP_VERSION is synced from version.json by tools/gen_version_info.py (build).
-  const APP_VERSION = "2.1.4";
+  const APP_VERSION = "2.1.5";
   const BUILD_ORIGIN = "mr-aurevo-x/softtunes";
   // Honesty notice is acknowledged once per notice text, not per app version.
   const HONESTY_VERSION = "2.0.0";
