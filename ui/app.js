@@ -1719,10 +1719,18 @@
 
     if (chk) {
       chk.addEventListener("change", async () => {
+        let saved = true;
         try {
-          if (B.api?.set_update_check_pref) await B.api.set_update_check_pref(!!chk.checked);
-        } catch (_) {}
+          const r = B.api?.set_update_check_pref ? await B.api.set_update_check_pref(!!chk.checked) : null;
+          saved = r?.ok !== false;
+        } catch (_) {
+          saved = false;
+        }
         await refreshPref();
+        if (!saved) {
+          if (hint) hint.textContent = t("aboutUpdateNotSaved");
+          return;
+        }
         if (chk.checked) checkReleaseNotice().catch(() => {});
         else {
           lastReleaseInfo = null;
