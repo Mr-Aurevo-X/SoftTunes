@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.4
+
+- **The first-run notice and the tips now open on top of the page** instead of being pushed into it.
+- After you cancel an action, its late result can no longer replace the result of the next one.
+- A settings file that cannot be read is no longer replaced when you change the language or an option, which erased
+  the settings shared with the other Mr-Aurevo-X apps. The "check for updates" box in About says when a choice cannot
+  be saved.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.3
 
 Security patch release.
