@@ -1,7 +1,8 @@
 {
-  "_comment": "App-local Inno Setup settings. appId is permanent: never change it. SoftTunes runs as administrator, so it installs to Program Files (onedir, admin setup).",
+  "_comment": "App-local Inno Setup settings. appId and testAppId (\"(Test)\" variant, see the kit's -TestBuild) are permanent: never change them. SoftTunes runs as administrator, so it installs to Program Files (onedir, admin setup).",
   "appName": "SoftTunes",
   "appId": "AA0C291A-092E-4A24-B931-AB3A99333B68",
+  "testAppId": "8AAF5F49-ACE7-4EC4-9EE1-9191AE1F68EF",
   "exeName": "SoftTunes.exe",
   "layout": "onedir",
   "source": "dist/SoftTunes",

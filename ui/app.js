@@ -127,6 +127,11 @@
     try {
       if (B.api?.get_suite_settings) {
         const res = await B.api.get_suite_settings();
+        if (res && res.test) {
+          // Same program for both: the host says when it is the "(Test)" variant.
+          document.body.setAttribute("data-tool-title", "SoftTunes (Test)");
+          window.PcToolChrome?.refresh();
+        }
         if (res && (res.language === "en" || res.language === "fr")) return res.language;
       }
       if (B.api?.get_suite_language) {

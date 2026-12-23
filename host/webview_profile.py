@@ -27,6 +27,8 @@ import uuid
 from ctypes import wintypes
 from pathlib import Path
 
+import test_build
+
 SYSTEM_SID = "S-1-5-18"
 ADMINS_SID = "S-1-5-32-544"
 TRUSTED_OWNERS = frozenset({SYSTEM_SID, ADMINS_SID})
@@ -299,7 +301,7 @@ def elevated_profile_dir(base: Path | None = None, user_sid: str | None = None,
     if not sid.startswith("S-1-") or not all(p.isdigit() for p in sid[4:].split("-")):
         raise ProfileFolderError("unexpected user SID")
     folder = base
-    for part in ("Mr-Aurevo-X", "SoftTunes", "WebView2"):
+    for part in ("Mr-Aurevo-X", test_build.label("SoftTunes"), "WebView2"):
         folder = folder / part
         _protected_dir(folder, parent_sddl, trusted, sid, new_owner)
     leaf = folder / sid

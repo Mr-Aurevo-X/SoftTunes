@@ -14,6 +14,21 @@ function Get-OptiUndoDir {
 
 $script:OptiUndoIdPattern = '^\d{8}_\d{6}_[\w\-]{1,200}$'
 
+function Get-OptiUndoKeyPath {
+    <#
+      Public app: SOFTWARE\SoftTunes\Security. The "(Test)" variant has test-build.json next to
+      the exe, above _internal (Program Files: only administrators can write there). It has its
+      own key: uninstalling it removes that key, never the public one.
+    #>
+    $name = 'SoftTunes'
+    $base = Get-OptiBaseDir
+    if ((Split-Path $base -Leaf) -eq '_internal' -and
+        (Test-Path -LiteralPath (Join-Path (Split-Path $base -Parent) 'test-build.json') -PathType Leaf)) {
+        $name = 'SoftTunes (Test)'
+    }
+    return "SOFTWARE\$name\Security"
+}
+
 function Get-OptiUndoKey {
     <#
       Undo entries live in the user's data folder, which programs without admin rights
@@ -22,7 +37,7 @@ function Get-OptiUndoKey {
     #>
     if (-not (Test-OptiAdmin)) { return $null }
     if ($script:OptiUndoKeyCache) { return $script:OptiUndoKeyCache }
-    $sub = 'SOFTWARE\SoftTunes\Security'
+    $sub = Get-OptiUndoKeyPath
     $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
     try {
         $sec = New-Object System.Security.AccessControl.RegistrySecurity

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import donations
 import shell_open
+import test_build
 
 import json
 import os
@@ -22,7 +23,8 @@ _ALLOWED_SUPPORT_HOSTS = frozenset({"discord.com"})
 
 SOFT_TUNES_REPO = "https://github.com/Mr-Aurevo-X/SoftTunes"
 SOFT_TUNES_INSTALL_DIR = "SoftTunes"
-SOFT_TUNES_DATA_DIR = "SoftTunes"
+# Name of the data folder; the "(Test)" variant has its own.
+SOFT_TUNES_DATA_DIR = test_build.label("SoftTunes")
 HUB_SETTINGS_DIR = "Mr-Aurevo-X"
 
 
@@ -98,8 +100,16 @@ def assert_safe_user_path(path: Path) -> None:
             raise OSError(f"link or junction refused: {cur}")
 
 
-def user_settings_path() -> Path:
+def shared_settings_path() -> Path:
+    """Settings shared by the Mr-Aurevo-X apps (language, accent...)."""
     return localappdata_root() / HUB_SETTINGS_DIR / "user-settings.json"
+
+
+def user_settings_path() -> Path:
+    """Where this run saves its settings. The "(Test)" variant only reads the shared file."""
+    if test_build.is_test_build():
+        return softtunes_data_dir() / "user-settings.json"
+    return shared_settings_path()
 
 
 def softtunes_data_dir() -> Path:
@@ -195,10 +205,14 @@ def _parse_settings(path: Path) -> dict[str, Any]:
 
 
 def read_user_settings() -> dict[str, Any]:
-    try:
-        return _parse_settings(user_settings_path())
-    except SettingsUnreadable:
-        return {}
+    """The shared settings, then the "(Test)" variant's own ones, which win."""
+    data: dict[str, Any] = {}
+    for path in dict.fromkeys((shared_settings_path(), user_settings_path())):
+        try:
+            data.update(_parse_settings(path))
+        except SettingsUnreadable:
+            continue
+    return data
 
 
 def write_user_settings_merge(patch: dict[str, Any]) -> dict[str, Any]:
@@ -230,6 +244,8 @@ def _settings_error(exc: Exception) -> dict[str, Any]:
 
 
 def is_github_update_check_enabled() -> bool:
+    if test_build.is_test_build():
+        return False  # no update offered to a "(Test)" variant
     val = read_user_settings().get("checkGithubUpdates")
     if val is None:
         return True

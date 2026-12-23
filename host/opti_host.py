@@ -30,8 +30,10 @@ from about_support import (
     set_github_update_check,
     set_suite_language as write_suite_language,
     softtunes_data_dir,
+    user_settings_path,
 )
 import shell_open
+import test_build
 import webview_profile
 from webview_guard import apply_webview_settings, bridge_guard_active, install_bridge_guard, install_ui_guard
 from window_chrome import WindowChromeMixin, create_tool_window
@@ -288,6 +290,8 @@ def _settings_paths() -> list[Path]:
         root / "MrAurevoX" / "user-settings.json",
         root / "Mr-Aurevo-X" / "user-settings.json",
     ]
+    if test_build.is_test_build():
+        paths.insert(0, user_settings_path())  # its own choices win
     for legacy in _LEGACY_INSTALL_DIRS:
         paths.append(root / "Programs" / legacy / "user-settings.json")
         paths.append(root / legacy / "user-settings.json")
@@ -385,6 +389,7 @@ class Api(WindowChromeMixin):
             "ok": True,
             "accent": resolve_suite_accent(),
             "language": resolve_suite_language(),
+            "test": test_build.is_test_build(),
         }
 
     def get_suite_language(self) -> dict:
@@ -771,7 +776,7 @@ def main() -> None:
 
     # HUD is a native WinForms form (TransparencyKey). WebView2 cannot punch chroma-key.
     main_win = create_tool_window(
-        title=f"SoftTunes {ver}",
+        title=test_build.label(f"SoftTunes {ver}"),
         url=index.as_uri(),
         js_api=api,
         background_color="#06070c",

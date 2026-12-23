@@ -1,5 +1,13 @@
+#ifdef TestBuild
+[Registry]
+Root: HKLM64; Subkey: "Software\{#AppName}"; Flags: dontcreatekey uninsdeletekey
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\{#AppName}"
+#else
 [Registry]
 Root: HKLM64; Subkey: "Software\SoftTunes"; Flags: dontcreatekey uninsdeletekey
+#endif
 
 [Code]
 // Copyright (C) 2026 Mr-Aurevo-X
@@ -7,6 +15,7 @@ Root: HKLM64; Subkey: "Software\SoftTunes"; Flags: dontcreatekey uninsdeletekey
 // SoftTunes-specific include for the shared app.iss.
 // - WebView2 profile: %ProgramData%\Mr-Aurevo-X\SoftTunes\WebView2\<SID> (see PRIVACY.md), not removed here.
 // - HKLM\Software\SoftTunes: key that signs the undo journal, removed on uninstall.
+//   The "(Test)" variant has its own key and its own data folder: only those are removed with it.
 // - .NET Framework 4.7.2+ check: pythonnet (netfx runtime) loads LibreHardwareMonitorLib
 //   for CPU/GPU sensors. Windows 10 1803+ and Windows 11 ship it. Missing = warning only:
 //   the app still runs, sensors fall back to the non-.NET path.
