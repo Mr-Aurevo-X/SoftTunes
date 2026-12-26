@@ -23,6 +23,8 @@ Same scheme as Dashboard.
 from __future__ import annotations
 
 import ctypes
+import secrets
+import os
 import uuid
 from ctypes import wintypes
 from pathlib import Path
@@ -287,7 +289,18 @@ def _protected_dir(path: Path, sddl: str, trusted: frozenset[str],
         return
     if user_sid is None:
         raise ProfileFolderError(f"folder not owned by administrators: {path}")
+    # Taken over, nobody else can swap it any more. What it holds was chosen by the user's
+    # programs: never used, kept next to it under another name, and a new folder is made.
     take_over_dir(path, sddl, user_sid, new_owner)
+    aside = path.with_name(f"{path.name}.old-{secrets.token_hex(4)}")
+    try:
+        os.rename(path, aside)
+    except OSError as exc:
+        raise ProfileFolderError(f"folder not owned by administrators: {path} ({exc.strerror})") from None
+    _create_dir(path, f"O:{new_owner}{sddl}")
+    attrs = k.GetFileAttributesW(str(path))
+    if attrs == _INVALID_ATTRIBUTES or not attrs & _DIRECTORY or attrs & _REPARSE_POINT:
+        raise ProfileFolderError(f"not a plain folder: {path}")
     if owner_sid(path) not in trusted:
         raise ProfileFolderError(f"folder not owned by administrators: {path}")
 

@@ -42,7 +42,7 @@ chose to change, and SmartScreen warnings on the unsigned binaries.
   and refuses to start if one is a link or is owned by anyone else. A folder
   your own account created there first (any program can, in `%ProgramData%`)
   is taken over instead: opened without following a link, it gets
-  administrators as owner and the protected rights, on that folder only. Only the last
+  administrators as owner, is set aside (`<name>.old-…`) and a new one is made. Only the last
   folder lets your account write inside it, for WebView2. SoftTunes never
   writes or deletes inside it (pywebview's cleanup on close is turned off).
   Never `%TEMP%`.
