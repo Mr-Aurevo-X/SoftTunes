@@ -13,9 +13,10 @@ param()
 # The host reads the request from stdin and the response from stdout, never from a
 # temporary file that another program could swap. Modules and executables resolve
 # from system folders only: PATH and PSModulePath can be changed without admin rights.
+# PSModulePath first, and without any command: Join-Path itself is auto-loaded through it.
+$env:PSModulePath = $PSHOME + '\Modules'
 $sysDir = [Environment]::SystemDirectory
 $env:PATH = ($sysDir, (Join-Path $sysDir 'Wbem'), (Join-Path $sysDir 'WindowsPowerShell\v1.0')) -join ';'
-$env:PSModulePath = Join-Path $PSHOME 'Modules'
 
 $ErrorActionPreference = 'Stop'
 try {

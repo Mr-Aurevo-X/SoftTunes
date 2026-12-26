@@ -14,6 +14,12 @@ import threading
 from pathlib import Path
 from typing import Any
 
+import trusted_env
+
+# Before webview (.NET, OpenSSL): variables any program of the session can set must not choose
+# what this administrator process loads.
+trusted_env.apply()
+
 import webview
 
 from fps_worker_manager import FpsWorkerManager
