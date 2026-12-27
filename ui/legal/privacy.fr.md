@@ -1,8 +1,8 @@
 # Confidentialité — SoftTunes
 
-Éditeur : Mr-Aurevo-X
+Éditeur : Mr-Aurevo
 Produit : SoftTunes
-Copyright (C) 2026 Mr-Aurevo-X
+Copyright (C) 2026 Mr-Aurevo
 
 ## 1. Aucune collecte
 
@@ -11,12 +11,12 @@ SoftTunes n'a ni serveur, ni compte, ni statistiques d'usage, ni télémétrie. 
 ## 2. Ce qui reste sur votre ordinateur
 
 - Réglages, journaux, sessions, journal d'annulation et disposition de l'overlay FPS : `%LOCALAPPDATA%\SoftTunes`.
-- Préférences communes des apps Mr-Aurevo-X (couleur, langue, vérification des mises à jour) : `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
+- Préférences communes des apps Mr-Aurevo (couleur, langue, vérification des mises à jour) : `%LOCALAPPDATA%\Mr-Aurevo-X\user-settings.json`.
 - La clé qui signe le journal d'annulation : `HKLM\SOFTWARE\SoftTunes` (lisible par les administrateurs seulement).
 - Le dossier WebView2 de la fenêtre : `%ProgramData%\Mr-Aurevo-X\SoftTunes\WebView2\<identifiant de votre compte Windows>` quand SoftTunes tourne en administrateur (toujours, une fois installé), dans des dossiers que seuls les administrateurs peuvent modifier ; `%LOCALAPPDATA%\SoftTunes\WebView2` sinon. Il contient les fichiers de travail du moteur de la fenêtre ; il tourne en mode privé, aucune donnée de navigation n'y est gardée.
 - Les temps d'image (PresentMon), les capteurs (LibreHardwareMonitor) et les lectures de `nvidia-smi` sont lus localement et ne sont envoyés nulle part.
 
-La désinstallation supprime le programme et cette clé de registre. Vos dossiers de données sont conservés : pour tout effacer, supprimez `%LOCALAPPDATA%\SoftTunes` et `%ProgramData%\Mr-Aurevo-X\SoftTunes` (droits administrateur nécessaires), et `user-settings.json` si aucune autre app Mr-Aurevo-X ne s'en sert.
+La désinstallation supprime le programme et cette clé de registre. Vos dossiers de données sont conservés : pour tout effacer, supprimez `%LOCALAPPDATA%\SoftTunes` et `%ProgramData%\Mr-Aurevo-X\SoftTunes` (droits administrateur nécessaires), et `user-settings.json` si aucune autre app Mr-Aurevo ne s'en sert.
 
 ## 3. Réseau
 

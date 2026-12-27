@@ -1,7 +1,7 @@
 Legal notice — SoftTunes
 Product: SoftTunes
-Publisher: Mr-Aurevo-X
-Copyright (C) 2026 Mr-Aurevo-X
+Publisher: Mr-Aurevo
+Copyright (C) 2026 Mr-Aurevo
 
 Free software under the GNU GPL v3.0 or later (LICENSE). Provided as is, without warranty: you apply every system setting at your own risk.
 

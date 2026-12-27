@@ -1,4 +1,4 @@
-SoftTunes - Mr-Aurevo-X
+SoftTunes - Mr-Aurevo
 =======================
 
 Windows 10 or 11, 64-bit. Easiest: SoftTunes-Setup-<version>.exe (installer,

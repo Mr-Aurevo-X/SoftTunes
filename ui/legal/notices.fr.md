@@ -1,6 +1,6 @@
 Licences / notices — SoftTunes
 
-SoftTunes : GNU General Public License v3.0 ou ultérieure (`LICENSE`), Copyright (C) 2026 Mr-Aurevo-X. Versions antérieures à 2.1.0 : PolyForm Noncommercial License 1.0.0. Noms et logos : `TRADEMARK.md`.
+SoftTunes : GNU General Public License v3.0 ou ultérieure (`LICENSE`), Copyright (C) 2026 Mr-Aurevo. Versions antérieures à 2.1.0 : PolyForm Noncommercial License 1.0.0. Noms et logos : `TRADEMARK.md`.
 
 Composants inclus, chacun sous sa propre licence :
 - LibreHardwareMonitorLib 0.9.6, RAMSPDToolkit-NDD, DiskInfoToolkit, BlackSharp.Core — MPL-2.0

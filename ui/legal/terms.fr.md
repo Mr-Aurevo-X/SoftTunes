@@ -1,8 +1,8 @@
 # Conditions d'utilisation — SoftTunes
 
-Éditeur : Mr-Aurevo-X
+Éditeur : Mr-Aurevo
 Produit : SoftTunes
-Copyright (C) 2026 Mr-Aurevo-X
+Copyright (C) 2026 Mr-Aurevo
 
 ## 1. Licence
 

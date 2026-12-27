@@ -352,7 +352,7 @@ def about_local_paths(app_dir: Path | None = None) -> dict[str, Any]:
             "id": "settings",
             "label": "Shared preferences",
             "path": str(user_settings_path()),
-            "hint": "Shared by the Mr-Aurevo-X apps: keep it if another one uses it.",
+            "hint": "Shared by the Mr-Aurevo apps: keep it if another one uses it.",
         }
     )
     return {"ok": True, "paths": entries, "repoUrl": SOFT_TUNES_REPO}

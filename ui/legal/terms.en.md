@@ -1,8 +1,8 @@
 # Terms of use — SoftTunes
 
-Publisher: Mr-Aurevo-X
+Publisher: Mr-Aurevo
 Product: SoftTunes
-Copyright (C) 2026 Mr-Aurevo-X
+Copyright (C) 2026 Mr-Aurevo
 
 ## 1. License
 

@@ -15,6 +15,7 @@
 
   // APP_VERSION is synced from version.json by tools/gen_version_info.py (build).
   const APP_VERSION = "2.1.5";
+  let toolName = "SoftTunes";
   const BUILD_ORIGIN = "mr-aurevo-x/softtunes";
   // Honesty notice is acknowledged once per notice text, not per app version.
   const HONESTY_VERSION = "2.0.0";
@@ -123,14 +124,20 @@
     } catch (_) {}
   }
 
+  /** Title bar: app name then version (name alone without one). */
+  function applyTitleBar() {
+    document.body.setAttribute("data-tool-title", APP_VERSION ? `${toolName} ${APP_VERSION}` : toolName);
+    window.PcToolChrome?.refresh();
+  }
+
   async function resolveBootLanguage() {
     try {
       if (B.api?.get_suite_settings) {
         const res = await B.api.get_suite_settings();
         if (res && res.test) {
           // Same program for both: the host says when it is the "(Test)" variant.
-          document.body.setAttribute("data-tool-title", "SoftTunes (Test)");
-          window.PcToolChrome?.refresh();
+          toolName = "SoftTunes (Test)";
+          applyTitleBar();
         }
         if (res && (res.language === "en" || res.language === "fr")) return res.language;
       }
@@ -197,8 +204,7 @@
   }
 
   function applyTitleBarI18n() {
-    document.body.setAttribute("data-tool-subtitle", t("toolSubtitle"));
-    if (window.PcToolChrome) window.PcToolChrome.refresh();
+    applyTitleBar();
     document.querySelector("#toolTitlebar .win-controls")?.setAttribute("aria-label", t("winControls"));
     for (const [id, key] of [["toolWinMin", "winMinimize"], ["toolWinMax", "winMaximize"], ["toolWinClose", "winClose"]]) {
       const btn = document.getElementById(id);
@@ -1656,8 +1662,8 @@
             label: lang === "en" ? "Shared preferences" : "Préférences partagées",
             path: "%LOCALAPPDATA%\\Mr-Aurevo-X\\user-settings.json",
             hint: lang === "en"
-              ? "Shared Mr-Aurevo-X file — keep if other apps use it."
-              : "Fichier partagé Mr-Aurevo-X — à garder si d’autres apps l’utilisent.",
+              ? "Shared Mr-Aurevo file — keep if other apps use it."
+              : "Fichier partagé Mr-Aurevo — à garder si d’autres apps l’utilisent.",
           },
         ];
       }

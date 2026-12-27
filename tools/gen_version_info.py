@@ -33,11 +33,11 @@ VSVersionInfo(
       StringTable(
         u'040904B0',
         [StringStruct(u'Comments', u'Changes Windows settings, never your games. https://github.com/Mr-Aurevo-X/SoftTunes'),
-        StringStruct(u'CompanyName', u'Mr-Aurevo-X'),
+        StringStruct(u'CompanyName', u'Mr-Aurevo'),
         StringStruct(u'FileDescription', u'SoftTunes - Windows session prep + FPS meter'),
         StringStruct(u'FileVersion', u'{dotted}'),
         StringStruct(u'InternalName', u'SoftTunes'),
-        StringStruct(u'LegalCopyright', u'Copyright (C) 2026 Mr-Aurevo-X. GPL-3.0-or-later.'),
+        StringStruct(u'LegalCopyright', u'Copyright (C) 2026 Mr-Aurevo. GPL-3.0-or-later.'),
         StringStruct(u'OriginalFilename', u'SoftTunes.exe'),
         StringStruct(u'ProductName', u'SoftTunes'),
         StringStruct(u'ProductVersion', u'{dotted}')])
@@ -68,7 +68,6 @@ def app_version() -> str:
 # Places in the sources that display the version: kept equal to version.json.
 SOURCE_PATTERNS = (
     ("ui/app.js", r'(const APP_VERSION = ")[^"]*(";)'),
-    ("ui/index.html", r'(data-tool-version=")[^"]*(")'),
     ("ui/index.html", r'(<p class="muted" id="aboutVersion">v)[^<]*(</p>)'),
     ("host/opti_host.py", r'(    ver = ")[^"]*(")'),
 )
