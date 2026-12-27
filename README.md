@@ -2,7 +2,7 @@
 
 Gets Windows ready for a play session and measures your FPS. Free, local, no account. SoftTunes is not an "FPS booster": it promises no frame-rate gain.
 
-[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/SoftTunes?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/SoftTunes/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MrAurevo/SoftTunes?style=flat-square&label=&color=e53935)](https://github.com/MrAurevo/SoftTunes/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational?style=flat-square)
 
@@ -30,7 +30,7 @@ SoftTunes runs as administrator (UAC prompt at launch): power plans, services an
 
 ## Download
 
-Get the latest version from [Releases](https://github.com/Mr-Aurevo-X/SoftTunes/releases/latest):
+Get the latest version from [Releases](https://github.com/MrAurevo/SoftTunes/releases/latest):
 
 - **`SoftTunes-Setup-<version>.exe`**: the installer (recommended). It installs to Program Files (UAC prompt), adds a Start menu shortcut and an uninstaller (Windows Settings › Apps), and installs WebView2 if it is missing. To update, run the newer installer: your settings stay. If you had a version before 2.1.0 (installed per user), the installer tells you to uninstall that older copy from Settings › Apps.
 
@@ -76,7 +76,7 @@ Run from source: `Lancer.cmd` (UAC prompt).
 
 ## Support the project
 
-If SoftTunes is useful to you, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+If SoftTunes is useful to you, you can support the author: https://mraurevo.com/#support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
 
 ## Security
 
@@ -96,4 +96,4 @@ SoftTunes is provided as is, without warranty of any kind. It changes Windows se
 
 ---
 
-https://mr-aurevo-x.github.io
+https://mraurevo.com
