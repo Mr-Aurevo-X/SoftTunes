@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.7
+
+- About shows the project's new address: github.com/MrAurevo/SoftTunes.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.6
 
 - Security: SoftTunes runs as administrator and is now better protected against interference from other programs on the PC.
