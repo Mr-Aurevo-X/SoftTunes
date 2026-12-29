@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release on https://github.com/Mr-Aurevo-X/SoftTunes/releases
+Only the latest release on https://github.com/MrAurevo/SoftTunes/releases
 gets security fixes. Older versions and modified builds are not covered.
 
 ## Reporting a vulnerability

@@ -2,7 +2,7 @@
 
 SoftTunes ships through the GitHub Releases of this repository:
 
-**https://github.com/Mr-Aurevo-X/SoftTunes/releases**
+**https://github.com/MrAurevo/SoftTunes/releases**
 
 Each release carries:
 

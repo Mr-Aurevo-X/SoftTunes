@@ -22,7 +22,7 @@ Uninstalling removes the program and that registry key. Your data folders are ke
 
 | When | Where | What is sent |
 |------|-------|--------------|
-| At startup, if the update check is on (About → can be turned off) | `api.github.com` | A request for the latest release of `Mr-Aurevo-X/SoftTunes`, with the user agent `SoftTunes/<version>` |
+| At startup, if the update check is on (About → can be turned off) | `api.github.com` | A request for the latest release of `MrAurevo/SoftTunes`, with the user agent `SoftTunes/<version>` |
 | You click a link (Discord, MSI Afterburner, AMD drivers, GitHub) | `discord.com`, `www.msi.com`, `www.amd.com`, `github.com` | Opened in your browser, under that site's privacy policy |
 | You pick a DNS preset | Cloudflare (`1.1.1.1`), Google (`8.8.8.8`) or Quad9 (`9.9.9.9`) | Windows then sends your DNS queries to that provider |
 
@@ -32,5 +32,5 @@ Building from source also downloads PresentMon and LibreHardwareMonitor from `gi
 
 ## 4. Contact
 
-Issues: https://github.com/Mr-Aurevo-X/SoftTunes/issues
+Issues: https://github.com/MrAurevo/SoftTunes/issues
 Security: see `SECURITY.md`.

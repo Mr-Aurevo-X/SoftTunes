@@ -134,7 +134,7 @@ class HostTests(unittest.TestCase):
         with mock.patch.object(shell_open, "_is_admin", return_value=True), mock.patch.object(
             shell_open.subprocess, "Popen"
         ) as popen:
-            shell_open.open_url("https://github.com/Mr-Aurevo-X/SoftTunes")
+            shell_open.open_url("https://github.com/MrAurevo/SoftTunes")
         args = popen.call_args[0][0]
         self.assertTrue(args[0].lower().endswith("explorer.exe"))
 
@@ -147,7 +147,7 @@ class HostTests(unittest.TestCase):
             self.assertNotIn(needle, src)
         self.assertEqual(
             release_notice.user_agent("v2.1.0"),
-            "SoftTunes/2.1.0 (+https://github.com/Mr-Aurevo-X/SoftTunes)",
+            "SoftTunes/2.1.0 (+https://github.com/MrAurevo/SoftTunes)",
         )
 
 

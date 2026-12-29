@@ -21,7 +21,7 @@ SUPPORT_URLS: dict[str, str] = {
 }
 _ALLOWED_SUPPORT_HOSTS = frozenset({"discord.com"})
 
-SOFT_TUNES_REPO = "https://github.com/Mr-Aurevo-X/SoftTunes"
+SOFT_TUNES_REPO = "https://github.com/MrAurevo/SoftTunes"
 SOFT_TUNES_INSTALL_DIR = "SoftTunes"
 # Name of the data folder; the "(Test)" variant has its own.
 SOFT_TUNES_DATA_DIR = test_build.label("SoftTunes")

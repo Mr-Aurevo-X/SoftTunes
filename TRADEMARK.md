@@ -32,4 +32,4 @@ only to name the product it works with.
 
 ## Contact
 
-https://github.com/Mr-Aurevo-X/SoftTunes/issues
+https://github.com/MrAurevo/SoftTunes/issues

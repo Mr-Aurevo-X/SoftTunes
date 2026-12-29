@@ -8,7 +8,7 @@
   "source": "dist/SoftTunes",
   "icon": "brand-icon.ico",
   "privileges": "admin",
-  "url": "https://github.com/Mr-Aurevo-X/SoftTunes",
+  "url": "https://github.com/MrAurevo/SoftTunes",
   "extraFiles": [
     "host/SoftTunes.exe.config",
     "LICENSE",

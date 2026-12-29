@@ -16,7 +16,7 @@
   // APP_VERSION is synced from version.json by tools/gen_version_info.py (build).
   const APP_VERSION = "2.1.6";
   let toolName = "SoftTunes";
-  const BUILD_ORIGIN = "mr-aurevo-x/softtunes";
+  const BUILD_ORIGIN = "mraurevo/softtunes";
   // Honesty notice is acknowledged once per notice text, not per app version.
   const HONESTY_VERSION = "2.0.0";
   const OVERLAY_KEY = "opti-fps-overlay";

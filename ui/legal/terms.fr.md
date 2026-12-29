@@ -8,7 +8,7 @@ Copyright (C) 2026 Mr-Aurevo
 
 SoftTunes est un logiciel libre sous licence GNU General Public License v3.0 ou ultérieure (`LICENSE`). Vous pouvez l'utiliser, l'étudier, le modifier et le partager selon cette licence. Ces conditions décrivent le fonctionnement des versions officielles ; elles n'ajoutent aucune restriction à la GPL.
 
-Code source et versions officielles : https://github.com/Mr-Aurevo-X/SoftTunes (installeur `SoftTunes-Setup-<version>.exe`).
+Code source et versions officielles : https://github.com/MrAurevo/SoftTunes (installeur `SoftTunes-Setup-<version>.exe`).
 
 Les versions publiées avant 2.1.0 restent sous la PolyForm Noncommercial License 1.0.0 avec laquelle elles ont été publiées.
 

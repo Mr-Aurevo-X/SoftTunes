@@ -29,7 +29,7 @@ SoftTunes changes Windows settings (power plan, Game Mode, services, startup
 items, DNS, NVIDIA limits). Each change is recorded and can be undone from the
 History page. It promises no FPS gain.
 
-Source code, help and releases: https://github.com/Mr-Aurevo-X/SoftTunes
+Source code, help and releases: https://github.com/MrAurevo/SoftTunes
 
 License: GNU GPL v3.0 or later (LICENSE). Provided as is, without warranty:
 system settings are changed at your own risk.

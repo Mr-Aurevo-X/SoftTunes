@@ -5,7 +5,7 @@ Copyright (C) 2026 Mr-Aurevo
 
 Free software under the GNU GPL v3.0 or later (LICENSE). Provided as is, without warranty: you apply every system setting at your own risk.
 
-Source code and official builds: https://github.com/Mr-Aurevo-X/SoftTunes
+Source code and official builds: https://github.com/MrAurevo/SoftTunes
 Release hosting: GitHub (Microsoft)
 
 No automatic updates and no commitment to future versions.

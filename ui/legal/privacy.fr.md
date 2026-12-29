@@ -22,7 +22,7 @@ La désinstallation supprime le programme et cette clé de registre. Vos dossier
 
 | Quand | Où | Ce qui est envoyé |
 |------|-------|--------------|
-| Au démarrage, si la vérification des mises à jour est activée (désactivable dans À propos) | `api.github.com` | Une demande de la dernière version de `Mr-Aurevo-X/SoftTunes`, avec l'agent `SoftTunes/<version>` |
+| Au démarrage, si la vérification des mises à jour est activée (désactivable dans À propos) | `api.github.com` | Une demande de la dernière version de `MrAurevo/SoftTunes`, avec l'agent `SoftTunes/<version>` |
 | Vous cliquez sur un lien (Discord, MSI Afterburner, pilotes AMD, GitHub) | `discord.com`, `www.msi.com`, `www.amd.com`, `github.com` | Ouvert dans votre navigateur, selon la politique de confidentialité du site |
 | Vous choisissez un préréglage DNS | Cloudflare (`1.1.1.1`), Google (`8.8.8.8`) ou Quad9 (`9.9.9.9`) | Windows envoie ensuite vos requêtes DNS à ce fournisseur |
 
@@ -32,5 +32,5 @@ La compilation depuis le code source télécharge aussi PresentMon et LibreHardw
 
 ## 4. Contact
 
-Issues : https://github.com/Mr-Aurevo-X/SoftTunes/issues
+Issues : https://github.com/MrAurevo/SoftTunes/issues
 Sécurité : voir `SECURITY.md`.

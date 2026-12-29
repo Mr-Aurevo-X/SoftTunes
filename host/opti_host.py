@@ -416,7 +416,7 @@ class Api(WindowChromeMixin):
             }
         return check_latest(
             self._root,
-            source_repo="Mr-Aurevo-X/SoftTunes",
+            source_repo="MrAurevo/SoftTunes",
             zip_name="SoftTunes.zip",
         )
 
