@@ -238,6 +238,7 @@
     applyGpuVendorPages();
     applyTitleBarI18n();
     applyPageHead();
+    $$("#cleanCats .t").forEach((el) => { el.textContent = B.trBackend(el.textContent); });
     const hint = $("#aboutUpdateHint");
     const chk = $("#chkGithubUpdates");
     if (hint && chk) {
@@ -1006,7 +1007,7 @@
       wrap.innerHTML = items
         .map(
           (it) => `<label class="check-item"><input type="checkbox" data-id="${esc(it.id)}" ${it.exists && it.bytes > 0 ? "checked" : ""}/>
-        <div><div class="t">${esc(it.name)}</div><div class="d">${esc(it.size)} — ${esc(it.path)}</div></div></label>`
+        <div><div class="t">${esc(B.trBackend(it.name))}</div><div class="d">${esc(it.size)} — ${esc(it.path)}</div></div></label>`
         )
         .join("");
       while (wrap.firstChild) frag.appendChild(wrap.firstChild);

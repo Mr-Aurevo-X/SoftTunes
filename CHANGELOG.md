@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.8
+
+- Caches: the Steam shader cache is now found where Steam is really installed, including your other Steam libraries. It
+  was almost always shown as empty before. Only folders ending in `steamapps\shadercache` are ever cleaned.
+- Caches: the temporary files entry is now translated in English.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.7
 
 - About shows the project's new address: github.com/MrAurevo/SoftTunes.

@@ -52,6 +52,10 @@ _PS_PATTERNS = [
     r"-(?:Detail|Phase)\s+\"([^\"]+)\"",
 ]
 
+# Cache names that are the same in both languages (product names).
+_CACHE_NAMES = {"NVIDIA DXCache", "NVIDIA GLCache", "AMD DXCache", "AMD GLCache", "Intel Shader Cache", "D3DSCache",
+                "Steam HTML cache", "Steam shader cache", "Epic cache", "Battle.net cache", "Discord cache"}
+
 
 def backend_texts() -> set[str]:
     found: set[str] = set()
@@ -62,6 +66,8 @@ def backend_texts() -> set[str]:
                 text = m.group(1).replace("''", "'")
                 if text and re.search(r"[A-Za-z]", text):
                     found.add(normalize(text))
+    cleanup = (ROOT / "modules" / "Cleanup.ps1").read_text(encoding="utf-8")
+    found |= set(re.findall(r"\bid = '\w+'; name = '([^']+)'", cleanup)) - _CACHE_NAMES
     host = (ROOT / "host" / "opti_host.py").read_text(encoding="utf-8")
     for m in re.finditer(r"\"error\": f?\"([^\"]+)\"", host):
         found.add(normalize(m.group(1)))
@@ -92,6 +98,13 @@ class I18nTests(unittest.TestCase):
             known.update(pair)
         missing = sorted(t for t in backend_texts() if t not in known)
         self.assertEqual(missing, [])
+
+    def test_cache_names_follow_the_language(self) -> None:
+        """The user temp entry goes through the same table, in both directions (the list is renamed on a switch)."""
+        self.assertIn(["User temp files", "Temp utilisateur"], self.data["backend"])
+        app = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("esc(B.trBackend(it.name))", app)
+        self.assertIn('$$("#cleanCats .t")', app)
 
     def test_static_texts_have_both_languages(self) -> None:
         html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
