@@ -5,6 +5,7 @@
 - Caches: the Steam shader cache is now found where Steam is really installed, including your other Steam libraries. It
   was almost always shown as empty before. Only folders ending in `steamapps\shadercache` are ever cleaned.
 - Caches: the temporary files entry is now translated in English.
+- Caches: "Clean" with nothing ticked no longer cleans every cache. Nothing is deleted and a message says so.
 
 Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
 

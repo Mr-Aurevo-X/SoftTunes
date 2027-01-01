@@ -78,6 +78,22 @@ class SteamShaderCacheTests(unittest.TestCase):
             self.assertEqual(list((base / "steamapps" / "shadercache").iterdir()), [])
             self.assertTrue((base / "steamapps" / "common" / "game.exe").is_file())
 
+    def test_nothing_selected_cleans_nothing(self) -> None:
+        for ids in ("-Ids @()", "-Ids @($null)", "", "-Ids @('unknown')"):
+            with self.subTest(ids=ids):
+                out = self.run_ps(
+                    f"$r = Invoke-OptiCleanupRun {ids}; 'FREED=' + $r.freedBytes + ' N=' + @($r.cleaned).Count"
+                )
+                self.assertIn("FREED=0 N=0", out)
+                for base in (self.steam, self.library):
+                    self.assertTrue((base / "steamapps" / "shadercache" / "570" / "a.bin").is_file())
+
+    def test_page_stops_before_asking_when_nothing_is_ticked(self) -> None:
+        app = (Path(__file__).resolve().parents[1] / "ui" / "app.js").read_text(encoding="utf-8")
+        handler = app.split('$("#btnRunClean")', 1)[1].split("runJob(", 1)[0]
+        self.assertIn("if (!ids.length)", handler)
+        self.assertLess(handler.index("if (!ids.length)"), handler.index("askConfirm("))
+
     def test_no_steam_or_bad_steam_path(self) -> None:
         for root in ("", "  ", "C:\\", "C:", "\\\\server\\share", "relative\\Steam"):
             with self.subTest(root=root):

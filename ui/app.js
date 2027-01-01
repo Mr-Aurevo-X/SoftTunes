@@ -1264,10 +1264,15 @@
 
     $("#btnScanClean").addEventListener("click", () => scanClean().catch((e) => log(e.message, "err")));
     $("#btnRunClean").addEventListener("click", async () => {
+      const ids = $$("#cleanCats input:checked").map((i) => i.dataset.id);
+      if (!ids.length) {
+        log(t("cleanNone"), "warn");
+        setStatus(t("cleanNone"));
+        return;
+      }
       if (!(await askConfirm(pack().confirmDanger || "Confirm?"))) return;
       try {
         log(lang === "en" ? "Cleaning caches…" : "Nettoyage des caches…", "warn");
-        const ids = $$("#cleanCats input:checked").map((i) => i.dataset.id);
         const r = await runJob("runCleanup", { ids });
         logAction(r, lang === "en" ? "Cleanup done" : "Nettoyage terminé");
         await scanClean();

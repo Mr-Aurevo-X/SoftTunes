@@ -160,10 +160,8 @@ function Invoke-OptiCleanupRun {
         [string]$LogPath
     )
     Write-OptiProgress -Percent 5 -Phase 'Cleanup' -Detail 'Nettoyage...'
-    $targets = @(Get-OptiCleanupTargets)
-    if ($Ids -and $Ids.Count -gt 0) {
-        $targets = @($targets | Where-Object { $Ids -contains $_.id })
-    }
+    # No id means nothing to clean, never everything.
+    $targets = @(Get-OptiCleanupTargets | Where-Object { $Ids -contains $_.id })
     $freed = [long]0
     $cleaned = @()
     $errors = @()
