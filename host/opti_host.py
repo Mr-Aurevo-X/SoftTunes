@@ -772,7 +772,7 @@ def main() -> None:
         raise SystemExit(f"UI introuvable: {index}")
 
     api = Api(root, data)
-    ver = "2.1.8"
+    ver = "2.1.9"
     try:
         vf = root / "version.json"
         if vf.is_file():

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.9
+
+- **Update before you apply a session, the visual effects or Game Mode.** In earlier versions, doing so could erase
+  Windows settings of yours: dark mode and colours, other Game Bar and capture settings, and the list of games Windows
+  keeps for Game Mode. This version stops that. It does not bring back what was already erased: check those settings in
+  Windows.
+- "Undo" now puts Windows settings back as they were, including the DNS servers you had chosen (not only automatic), and
+  says what it could not restore.
+- Cleaned files do not come back and closed programs are not restarted. The app's texts now say so.
+- A change made with an earlier version can be undone only as far as that version had recorded it.
+
+Windows builds are not code-signed; SmartScreen may warn. Each asset is listed with its SHA-256 in `SHA256SUMS.txt`.
+
 ## 2.1.8
 
 - Caches: the Steam shader cache is now found where Steam is really installed, including your other Steam libraries. It
