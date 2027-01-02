@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.9
+## 2.1.10
 
 - **Update before you apply a session, the visual effects or Game Mode.** In earlier versions, doing so could erase
   Windows settings of yours: dark mode and colours, other Game Bar and capture settings, and the list of games Windows
