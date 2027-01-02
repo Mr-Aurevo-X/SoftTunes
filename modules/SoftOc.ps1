@@ -282,32 +282,33 @@ function Open-OptiAmdSoftware {
 }
 
 function Restore-OptiSoftOcFromData {
+    <# Returns what could not be put back. Clock locks cannot be read: the exit code of nvidia-smi decides. #>
     param($Data, [string]$LogPath)
-    $restored = @()
+    $failed = @()
     $smi = Get-OptiNvidiaSmiPath
-    if (-not $smi) { return $restored }
+    if (-not $smi) { return 'nvidia-smi clocks' }
 
     # Undo Soft OC = unlock clocks (driver default boost). Optional prior band re-lock
     # only when snapshot explicitly stores priorLock=true with lo/hi.
     try {
         if ($null -ne $Data -and $Data.priorLock -eq $true -and $null -ne $Data.coreLo -and $null -ne $Data.coreHi) {
-            $rg = Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-lgc', ("{0},{1}" -f [int]$Data.coreLo, [int]$Data.coreHi))
-            if ($rg.Ok) { $restored += 'nvidiaCoreRelock' }
+            if (-not (Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-lgc', ("{0},{1}" -f [int]$Data.coreLo, [int]$Data.coreHi))).Ok) {
+                $failed += 'nvidia-smi core clock'
+            }
             if ($null -ne $Data.memLo -and $null -ne $Data.memHi) {
-                $rm = Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-lmc', ("{0},{1}" -f [int]$Data.memLo, [int]$Data.memHi))
-                if ($rm.Ok) { $restored += 'nvidiaMemRelock' }
+                if (-not (Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-lmc', ("{0},{1}" -f [int]$Data.memLo, [int]$Data.memHi))).Ok) {
+                    $failed += 'nvidia-smi memory clock'
+                }
             }
         } else {
             $r1 = Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-rgc')
             $r2 = Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-rmc')
-            if ($r1.Ok -and $r2.Ok) {
-                $restored += 'nvidiaClocksReset'
-            } else {
-                Write-OptiLog -Message ("SoftOc restore smi fail rgc={0} rmc={1}" -f $r1.ExitCode, $r2.ExitCode) -LogPath $LogPath -Level WARN
-            }
+            if (-not $r1.Ok) { $failed += 'nvidia-smi core clock' }
+            # A card whose memory clock is unknown never had it locked.
+            if (-not $r2.Ok -and $Data.memMax -gt 0) { $failed += 'nvidia-smi memory clock' }
         }
-    } catch { }
+    } catch { $failed += 'nvidia-smi clocks' }
 
-    Write-OptiLog -Message ("SoftOc restore: {0}" -f ($restored -join ', ')) -LogPath $LogPath -Level OK
-    return $restored
+    Write-OptiLog -Message ("SoftOc restore, not restored: {0}" -f ($failed -join ', ')) -LogPath $LogPath -Level INFO
+    return $failed
 }

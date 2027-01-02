@@ -114,7 +114,9 @@ function Disable-OptiStartupItems {
                 Move-Item -LiteralPath $path -Destination $destPath -Force -ErrorAction Stop
                 $disabled += $name
             } else {
-                $null = New-OptiUndoSnapshot -Name ("startup-$name") -Data @{ hive = $it.Hive; name = $it.Name; command = $it.Command }
+                # The value as stored: type and variables not expanded.
+                $values = Get-OptiRegSnapshot -Specs @(@{ id = 'run'; path = $it.Hive; name = $it.Name })
+                $null = New-OptiUndoSnapshot -Name ("startup-$name") -Data @{ hive = $it.Hive; name = $it.Name; command = $it.Command; values = $values }
                 Remove-OptiRunValue -Hive $it.Hive -Name $it.Name
                 $disabled += $name
                 Write-OptiLog -Message "Startup disabled: $name" -LogPath $LogPath -Level OK

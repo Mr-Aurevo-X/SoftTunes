@@ -73,18 +73,28 @@ function Ensure-OptiUltimatePerformance {
     return $null
 }
 
+function Get-OptiActiveSchemeGuid {
+    $line = powercfg /getactivescheme 2>$null
+    if ("$line" -match '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})') { return $Matches[1] }
+    return $null
+}
+
 function Set-OptiPowerPlan {
     param(
         [ValidateSet('balanced', 'high', 'ultimate')]
         [string]$Profile = 'high',
         [string]$LogPath
     )
-    $before = powercfg /getactivescheme 2>$null
-    $activeGuid = $null
-    if ("$before" -match '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})') {
-        $activeGuid = $Matches[1]
+    $activeGuid = Get-OptiActiveSchemeGuid
+    if (-not $activeGuid) {
+        return @{
+            Success   = $false
+            Message   = 'Could not read the current power plan: nothing was changed'
+            MessageFr = "Impossible de lire le plan d'alimentation actuel : rien n'a été modifié"
+            profile   = $Profile
+        }
     }
-    $null = New-OptiUndoSnapshot -Name 'power' -Data @{ activeScheme = $activeGuid; raw = [string]$before }
+    $null = New-OptiUndoSnapshot -Name 'power' -Data @{ activeScheme = $activeGuid }
 
     $plans = @(Get-OptiPowerPlans)
     $target = $null

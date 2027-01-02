@@ -32,22 +32,10 @@ function Set-OptiVisualGaming {
         [string]$LogPath
     )
     $prev = Get-OptiVisualSettings
-    $null = New-OptiUndoSnapshot -Name 'visual' -Data $prev
-
-    if ($ReduceEffects) {
-        New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' -Force -ErrorAction SilentlyContinue | Out-Null
-        # 2 = best performance
-        Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' -Name 'VisualFXSetting' -Value 2 -Type DWord -ErrorAction SilentlyContinue
-        Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'UserPreferencesMask' -Value ([byte[]](0x90, 0x12, 0x03, 0x80, 0x10, 0x00, 0x00, 0x00)) -Type Binary -ErrorAction SilentlyContinue
-    }
-    if ($DisableAnimations) {
-        Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name 'MinAnimate' -Value '0' -ErrorAction SilentlyContinue
-        Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'MenuShowDelay' -Value '0' -ErrorAction SilentlyContinue
-    }
-    if ($DisableTransparency) {
-        New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Force -ErrorAction SilentlyContinue | Out-Null
-        Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name 'EnableTransparency' -Value 0 -Type DWord -ErrorAction SilentlyContinue
-    }
+    $wanted = @{ effects = $ReduceEffects; animations = $DisableAnimations; transparency = $DisableTransparency }
+    $specs = @($script:OptiRegSpecs.visual | Where-Object { $wanted[$_.group] })
+    $null = New-OptiUndoSnapshot -Name 'visual' -Data @{ values = (Get-OptiRegSnapshot -Specs $specs) }
+    foreach ($s in $specs) { $null = Set-OptiRegValue -Path $s.path -Name $s.name -Value $s.gaming -Kind $s.kind }
 
     Write-OptiLog -Message 'Visual gaming applied' -LogPath $LogPath -Level OK
     return @{

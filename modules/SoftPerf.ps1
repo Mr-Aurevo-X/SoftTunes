@@ -12,6 +12,12 @@ $script:OptiPerfBoostMode = 'be337238-0d82-4146-a960-4f3749d470c7'
 $script:OptiSubPciExpress = '501a4dda-2278-4af9-9c4e-f6f2d1d1b2d0'
 $script:OptiAspm = 'ee12f906-d277-404b-b6da-e5fa1a576df5'
 $script:OptiHagsPath = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'
+$script:OptiPowerSettings = @(
+    @{ id = 'procMinAc'; label = 'procMinAc'; applied = 'procMinAc=100'; sub = $script:OptiSubProcessor; setting = $script:OptiProcThrottleMin; value = 100 }
+    @{ id = 'procMaxAc'; label = 'procMaxAc'; applied = 'procMaxAc=100'; sub = $script:OptiSubProcessor; setting = $script:OptiProcThrottleMax; value = 100 }
+    @{ id = 'boostModeAc'; label = 'boostMode'; applied = 'boostMode=Aggressive'; sub = $script:OptiSubProcessor; setting = $script:OptiPerfBoostMode; value = 2 }
+    @{ id = 'aspmAc'; label = 'aspm'; applied = 'aspm=Off'; sub = $script:OptiSubPciExpress; setting = $script:OptiAspm; value = 0 }
+)
 
 function Get-OptiSoftPerfStatePath {
     Join-Path (Get-OptiDataDir) 'softperf-state.json'
@@ -98,16 +104,16 @@ function Invoke-OptiNvidiaSmi {
 function Get-OptiPowerCfgAcIndex {
     param(
         [string]$SubGuid,
-        [string]$SettingGuid
+        [string]$SettingGuid,
+        [string]$Scheme = 'SCHEME_CURRENT'
     )
     try {
-        $raw = powercfg /query SCHEME_CURRENT $SubGuid $SettingGuid 2>$null
-        foreach ($line in @($raw)) {
-            # EN: Current AC Power Setting Index
-            # FR: Index actuel du parametre de courant alternatif
-            if ($line -match '(?:Current AC Power Setting Index|courant alternatif)\s*:?\s*0x([0-9a-fA-F]+)') {
-                return [Convert]::ToInt32($Matches[1], 16)
-            }
+        # /qh: also the settings Windows hides (boost mode). The last two hexadecimal
+        # lines are the AC then DC values, in every Windows language.
+        $raw = powercfg /qh $Scheme $SubGuid $SettingGuid 2>$null
+        $hex = @(@($raw) | Where-Object { $_ -match ':\s*0x[0-9a-fA-F]+\s*$' })
+        if ($hex.Count -ge 2 -and $hex[$hex.Count - 2] -match '0x([0-9a-fA-F]+)\s*$') {
+            return [Convert]::ToInt32($Matches[1], 16)
         }
     } catch { }
     return $null
@@ -117,12 +123,13 @@ function Set-OptiPowerCfgAcIndex {
     param(
         [string]$SubGuid,
         [string]$SettingGuid,
-        [int]$Value
+        [int]$Value,
+        [string]$Scheme = 'SCHEME_CURRENT'
     )
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'SilentlyContinue'
     try {
-        $out = powercfg /setacvalueindex SCHEME_CURRENT $SubGuid $SettingGuid $Value 2>&1 | Out-String
+        $out = powercfg /setacvalueindex $Scheme $SubGuid $SettingGuid $Value 2>&1 | Out-String
         if ($out -match 'n.existe pas|does not exist|introuvable|invalid') { return $false }
         return $true
     } catch {
@@ -145,9 +152,8 @@ function Get-OptiHagsEnabled {
 
 function Set-OptiHagsEnabled {
     param([bool]$Enabled)
-    New-Item -Path $script:OptiHagsPath -Force -ErrorAction SilentlyContinue | Out-Null
     $val = if ($Enabled) { 2 } else { 1 }
-    Set-ItemProperty -Path $script:OptiHagsPath -Name 'HwSchMode' -Value $val -Type DWord -Force -ErrorAction SilentlyContinue
+    return (Set-OptiRegValue -Path $script:OptiHagsPath -Name 'HwSchMode' -Value $val -Kind 'DWord')
 }
 
 function Get-OptiGpuInfo {
@@ -291,38 +297,38 @@ function Set-OptiSoftPerfOs {
         [string]$LogPath
     )
 
-    $before = Get-OptiSoftPerfSnapshotData
-    $null = New-OptiUndoSnapshot -Name 'softperf-os' -Data $before
+    # Only what is about to change is saved, and nothing changes without its previous value.
+    $scheme = Get-OptiActiveSchemeGuid
+    $before = @{ scheme = $scheme }
+    $todo = @()
     $applied = @()
     $skipped = @()
+    if ($EnableSoftOs) {
+        foreach ($p in $script:OptiPowerSettings) {
+            $old = if ($scheme) { Get-OptiPowerCfgAcIndex -SubGuid $p.sub -SettingGuid $p.setting -Scheme $scheme } else { $null }
+            if ($null -eq $old) { $skipped += $p.label; continue }
+            $before[$p.id] = $old
+            $todo += $p
+        }
+    }
+    if ($SetHags) {
+        $before.values = Get-OptiRegSnapshot -Specs @(@{ id = 'HwSchMode'; path = $script:OptiHagsPath; name = 'HwSchMode' })
+    }
+    $null = New-OptiUndoSnapshot -Name 'softperf-os' -Data $before
 
     if ($EnableSoftOs) {
-        if ((Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiProcThrottleMin -Value 100) -and
-            ((Get-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiProcThrottleMin) -ge 100)) {
-            $applied += 'procMinAc=100'
-        } else { $skipped += 'procMinAc' }
-        if ((Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiProcThrottleMax -Value 100) -and
-            ((Get-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiProcThrottleMax) -ge 100)) {
-            $applied += 'procMaxAc=100'
-        } else { $skipped += 'procMaxAc' }
-        if ((Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiPerfBoostMode -Value 2) -and
-            ((Get-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiPerfBoostMode) -eq 2)) {
-            $applied += 'boostMode=Aggressive'
-        } else { $skipped += 'boostMode' }
-        if ((Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubPciExpress -SettingGuid $script:OptiAspm -Value 0) -and
-            ((Get-OptiPowerCfgAcIndex -SubGuid $script:OptiSubPciExpress -SettingGuid $script:OptiAspm) -eq 0)) {
-            $applied += 'aspm=Off'
-        } else { $skipped += 'aspm' }
+        foreach ($p in $todo) {
+            if ((Set-OptiPowerCfgAcIndex -SubGuid $p.sub -SettingGuid $p.setting -Value $p.value -Scheme $scheme) -and
+                ((Get-OptiPowerCfgAcIndex -SubGuid $p.sub -SettingGuid $p.setting -Scheme $scheme) -eq $p.value)) {
+                $applied += $p.applied
+            } else { $skipped += $p.label }
+        }
         powercfg /setactive SCHEME_CURRENT 2>$null | Out-Null
     }
 
     if ($SetHags) {
-        try {
-            Set-OptiHagsEnabled -Enabled $HagsEnabled
-            $applied += ("hags={0}" -f $HagsEnabled)
-        } catch {
-            $skipped += 'hags'
-        }
+        if (Set-OptiHagsEnabled -Enabled $HagsEnabled) { $applied += ("hags={0}" -f $HagsEnabled) }
+        else { $skipped += 'hags' }
     }
 
     Write-OptiLog -Message ('SoftPerf OS applied: {0}' -f ($applied -join ', ')) -LogPath $LogPath -Level OK
@@ -376,7 +382,7 @@ function Set-OptiNvidiaPowerLimit {
         $nv = Get-OptiNvidiaPowerInfo
     }
 
-    $before = Get-OptiSoftPerfSnapshotData
+    $before = @{ nvidiaPl = $nv.currentPl; nvidiaAvailable = $true }
     $null = New-OptiUndoSnapshot -Name 'softperf-pl' -Data $before
 
     $target = [double]$nv.currentPl
@@ -455,47 +461,44 @@ function Reset-OptiSoftPerf {
 }
 
 function Restore-OptiSoftPerfFromData {
+    <# Puts the saved values back and reads them again. Returns the names that are not as before. #>
     param($Data, [string]$LogPath)
-    $restored = @()
-    if ($null -eq $Data) { return $restored }
+    if ($null -eq $Data) { return }
+    $failed = @()
+    # Back into the plan that was changed, even if another one is active now.
+    $scheme = if ([string]$Data.scheme -match '^[0-9a-fA-F-]{36}$') { [string]$Data.scheme } else { 'SCHEME_CURRENT' }
+    $power = $false
+    foreach ($p in $script:OptiPowerSettings) {
+        $old = $Data.($p.id)
+        if ($null -eq $old) { continue }
+        $power = $true
+        $null = Set-OptiPowerCfgAcIndex -SubGuid $p.sub -SettingGuid $p.setting -Value ([int]$old) -Scheme $scheme
+        $now = Get-OptiPowerCfgAcIndex -SubGuid $p.sub -SettingGuid $p.setting -Scheme $scheme
+        if ($null -eq $now -or $now -ne [int]$old) { $failed += $p.id }
+    }
+    if ($power) { powercfg /setactive SCHEME_CURRENT 2>$null | Out-Null }
 
-    if ($null -ne $Data.procMinAc) {
-        if (Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiProcThrottleMin -Value ([int]$Data.procMinAc)) {
-            $restored += 'procMinAc'
-        }
+    if ($Data.values) {
+        $specs = @(@{ id = 'HwSchMode'; path = $script:OptiHagsPath; name = 'HwSchMode' })
+        $failed += @(Restore-OptiRegSnapshot -Specs $specs -Values $Data.values)
+    } elseif ($null -ne $Data.hagsEnabled) {
+        if (-not (Set-OptiHagsEnabled -Enabled ([bool]$Data.hagsEnabled))) { $failed += 'HwSchMode' }
     }
-    if ($null -ne $Data.procMaxAc) {
-        if (Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiProcThrottleMax -Value ([int]$Data.procMaxAc)) {
-            $restored += 'procMaxAc'
-        }
-    }
-    if ($null -ne $Data.boostModeAc) {
-        if (Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubProcessor -SettingGuid $script:OptiPerfBoostMode -Value ([int]$Data.boostModeAc)) {
-            $restored += 'boostModeAc'
-        }
-    }
-    if ($null -ne $Data.aspmAc) {
-        if (Set-OptiPowerCfgAcIndex -SubGuid $script:OptiSubPciExpress -SettingGuid $script:OptiAspm -Value ([int]$Data.aspmAc)) {
-            $restored += 'aspmAc'
-        }
-    }
-    if ($Data.procMinAc -or $Data.procMaxAc -or $Data.boostModeAc -or $Data.aspmAc) {
-        powercfg /setactive SCHEME_CURRENT 2>$null | Out-Null
-    }
-    if ($null -ne $Data.hagsEnabled) {
-        Set-OptiHagsEnabled -Enabled ([bool]$Data.hagsEnabled)
-        $restored += 'hags'
-    }
+
     if ($null -ne $Data.nvidiaPl -and $Data.nvidiaAvailable) {
+        $ok = $false
         $smi = Get-OptiNvidiaSmiPath
         if ($smi) {
             try {
                 $watts = [int][math]::Round([double]$Data.nvidiaPl)
-                $r = Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-pl', ([string]$watts))
-                if ($r.Ok) { $restored += 'nvidiaPl' }
+                if ((Invoke-OptiNvidiaSmi -SmiPath $smi -ArgumentList @('-pl', ([string]$watts))).Ok) {
+                    $now = Get-OptiNvidiaPowerInfo
+                    $ok = (-not $now.available) -or $null -eq $now.currentPl -or [math]::Abs([double]$now.currentPl - $watts) -le 1
+                }
             } catch { }
         }
+        if (-not $ok) { $failed += 'nvidia-smi power limit' }
     }
-    Write-OptiLog -Message ("SoftPerf restore: {0}" -f ($restored -join ', ')) -LogPath $LogPath -Level OK
-    return $restored
+    Write-OptiLog -Message ("SoftPerf restore, not restored: {0}" -f ($failed -join ', ')) -LogPath $LogPath -Level INFO
+    return $failed
 }

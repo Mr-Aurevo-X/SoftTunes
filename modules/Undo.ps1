@@ -14,6 +14,29 @@ function Get-OptiUndoDir {
 
 $script:OptiUndoIdPattern = '^\d{8}_\d{6}_[\w\-]{1,200}$'
 
+# The registry values each change writes. Undo restores these only.
+$script:OptiRegSpecs = @{
+    gamemode = @(
+        @{ id = 'AutoGameModeEnabled'; path = 'HKCU:\Software\Microsoft\GameBar'; name = 'AutoGameModeEnabled' }
+        @{ id = 'AllowAutoGameMode'; path = 'HKCU:\Software\Microsoft\GameBar'; name = 'AllowAutoGameMode' }
+        @{ id = 'AppCaptureEnabled'; path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'; name = 'AppCaptureEnabled' }
+        @{ id = 'GameDVR_Enabled'; path = 'HKCU:\System\GameConfigStore'; name = 'GameDVR_Enabled' }
+        @{ id = 'FocusAssist'; path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\QuietHours'; name = 'Enabled' }
+    )
+    visual = @(
+        @{ id = 'VisualFXSetting'; group = 'effects'; kind = 'DWord'; gaming = 2; name = 'VisualFXSetting'
+           path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' }
+        @{ id = 'UserPreferencesMask'; group = 'effects'; kind = 'Binary'; name = 'UserPreferencesMask'
+           gaming = [byte[]](0x90, 0x12, 0x03, 0x80, 0x10, 0x00, 0x00, 0x00); path = 'HKCU:\Control Panel\Desktop' }
+        @{ id = 'MinAnimate'; group = 'animations'; kind = 'String'; gaming = '0'; name = 'MinAnimate'
+           path = 'HKCU:\Control Panel\Desktop\WindowMetrics' }
+        @{ id = 'MenuShowDelay'; group = 'animations'; kind = 'String'; gaming = '0'; name = 'MenuShowDelay'
+           path = 'HKCU:\Control Panel\Desktop' }
+        @{ id = 'EnableTransparency'; group = 'transparency'; kind = 'DWord'; gaming = 0; name = 'EnableTransparency'
+           path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' }
+    )
+}
+
 function Get-OptiUndoKeyPath {
     <#
       Public app: SOFTWARE\SoftTunes\Security. The "(Test)" variant has test-build.json next to
@@ -137,7 +160,8 @@ function Get-OptiUndoList {
                 $o = $r.snap
                 $summary = ''
                 if ($null -ne $o.data) {
-                    $keys = @($o.data.PSObject.Properties.Name | Select-Object -First 6)
+                    $keys = @($o.data.PSObject.Properties.Name | Where-Object { $_ -ne 'values' } | Select-Object -First 6)
+                    if ($keys.Count -eq 0 -and $o.data.values) { $keys = @($o.data.values.PSObject.Properties.Name) }
                     if ($keys.Count -gt 0) { $summary = ($keys -join ', ') }
                 }
                 $items += @{
@@ -185,7 +209,18 @@ function Test-OptiUndoStartupData {
     return $true
 }
 
+function Set-OptiUndoValue {
+    <# Older entries hold plain values: write one, then read it back. #>
+    param([string]$Path, [string]$Name, $Value, [string]$Kind)
+    $null = Set-OptiRegValue -Path $Path -Name $Name -Value $Value -Kind $Kind
+    return (Test-OptiRegState -Path $Path -Name $Name -State @{ exists = $true; kind = $Kind; value = $Value })
+}
+
 function Invoke-OptiUndo {
+    <#
+      Success only when what is read back is what was there before; otherwise the message
+      names what could not be put back.
+    #>
     param(
         [string]$Id,
         [string]$LogPath
@@ -202,53 +237,54 @@ function Invoke-OptiUndo {
 
     $kind = [string]$snap.name
     $data = $snap.data
-    $restored = @()
+    $failed = @()      # read back: not as before
+    $missing = @()     # older entry: never recorded
+    $oldDns = $false
 
     switch -Wildcard ($kind) {
         'power*' {
-            if ([string]$data.activeScheme -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') {
-                powercfg /setactive ([string]$data.activeScheme) 2>$null
-                $restored += "power:$($data.activeScheme)"
+            $guid = [string]$data.activeScheme
+            if ($guid -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') {
+                powercfg /setactive $guid 2>$null
             }
+            if (-not $guid -or (Get-OptiActiveSchemeGuid) -ne $guid) { $failed += 'powercfg' }
         }
         'visual*' {
-            if ($data.visualFx) {
-                Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' -Name 'VisualFXSetting' -Value ([int]$data.visualFx) -ErrorAction SilentlyContinue
-                $restored += 'visualFx'
-            }
-            if ($null -ne $data.animations) {
-                Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name 'MinAnimate' -Value ([string]$data.animations) -ErrorAction SilentlyContinue
-                $restored += 'animations'
-            }
-            if ($null -ne $data.transparency) {
-                Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name 'EnableTransparency' -Value ([int]$data.transparency) -ErrorAction SilentlyContinue
-                $restored += 'transparency'
+            if ($data.values) {
+                $failed += @(Restore-OptiRegSnapshot -Specs $script:OptiRegSpecs.visual -Values $data.values)
+            } else {
+                $old = @{ VisualFXSetting = $data.visualFx; MinAnimate = $data.animations; EnableTransparency = $data.transparency }
+                foreach ($s in $script:OptiRegSpecs.visual) {
+                    $value = $old[$s.id]
+                    # 0 was also written when VisualFXSetting was absent: not replayed, as before.
+                    if ($null -eq $value -or ($s.id -eq 'VisualFXSetting' -and -not $value)) { $missing += $s.id }
+                    elseif (-not (Set-OptiUndoValue -Path $s.path -Name $s.name -Value $value -Kind $s.kind)) { $failed += $s.id }
+                }
             }
         }
         'network*' {
-            if ($data.dnsAdapters) {
+            if ($data.adapters) {
+                $failed += @(Restore-OptiDnsState -Adapters $data.adapters)
+            } elseif ($data.dnsAdapters) {
+                $oldDns = $true
                 foreach ($a in @($data.dnsAdapters)) {
                     try {
-                        Set-DnsClientServerAddress -InterfaceIndex ([int]$a.index) -ResetServerAddresses -ErrorAction SilentlyContinue
-                        $restored += "dns:$($a.index)"
-                    } catch { }
+                        Set-DnsClientServerAddress -InterfaceIndex ([int]$a.index) -ResetServerAddresses -ErrorAction Stop
+                    } catch { $failed += "DNS ($($a.alias))" }
                 }
             }
         }
         'services*' {
             $allowed = @(Get-OptiGamingServices | ForEach-Object { [string]$_.Name })
             foreach ($s in @($data.services)) {
-                if ($allowed -notcontains [string]$s.Name -or [string]$s.Name -notmatch '^[A-Za-z0-9_.\-]{1,80}$') { continue }
-                if (@('Automatic', 'Manual', 'Disabled') -notcontains [string]$s.StartType) { continue }
-                try {
-                    Set-Service -Name $s.Name -StartupType $s.StartType -ErrorAction SilentlyContinue
-                    if ($s.Status -eq 'Running') { Start-Service -Name $s.Name -ErrorAction SilentlyContinue }
-                    elseif ($s.Status -eq 'Stopped') { Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue }
-                    $restored += "svc:$($s.Name)"
-                } catch { }
+                $name = [string]$s.Name
+                if ($allowed -notcontains $name -or $name -notmatch '^[A-Za-z0-9_.\-]{1,80}$' -or
+                    @('Automatic', 'Manual', 'Disabled') -notcontains [string]$s.StartType -or
+                    -not (Restore-OptiService -Saved $s)) { $failed += "service $name" }
             }
         }
         'boost*' {
+            # Closed programs are not started again: they would run with administrator rights.
             $noted = @()
             foreach ($p in @($data.suspended)) {
                 try {
@@ -256,9 +292,6 @@ function Invoke-OptiUndo {
                     if ($proc) { $noted += "seen:$($p.Name)" }
                     else { $noted += "gone:$($p.Name)" }
                 } catch { }
-            }
-            if ($data.focusAssist) {
-                Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CloudStore\Store\DefaultAccount' -Name 'OptiFocusPrev' -Value ([string]$data.focusAssist) -ErrorAction SilentlyContinue
             }
             Write-OptiLog -Message ("Undo boost partial: {0}" -f ($noted -join ', ')) -LogPath $LogPath -Level WARN
             return @{
@@ -270,75 +303,62 @@ function Invoke-OptiUndo {
             }
         }
         'gamemode*' {
-            if ($null -ne $data.gameMode) {
-                New-Item -Path 'HKCU:\Software\Microsoft\GameBar' -Force -ErrorAction SilentlyContinue | Out-Null
-                Set-ItemProperty -Path 'HKCU:\Software\Microsoft\GameBar' -Name 'AutoGameModeEnabled' -Value ([int]$data.gameMode) -ErrorAction SilentlyContinue
-                $restored += 'gameMode'
-            }
-            if ($null -ne $data.gameBar) {
-                Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' -Name 'AppCaptureEnabled' -Value ([int]$data.gameBar) -ErrorAction SilentlyContinue
-                $restored += 'gameBar'
+            if ($data.values) {
+                $failed += @(Restore-OptiRegSnapshot -Specs $script:OptiRegSpecs.gamemode -Values $data.values)
+            } else {
+                $old = @{ AutoGameModeEnabled = $data.gameMode; AppCaptureEnabled = $data.gameBar }
+                foreach ($s in $script:OptiRegSpecs.gamemode) {
+                    if ($null -eq $old[$s.id]) { $missing += $s.id }
+                    elseif (-not (Set-OptiUndoValue -Path $s.path -Name $s.name -Value ([int]$old[$s.id]) -Kind 'DWord')) { $failed += $s.id }
+                }
             }
         }
         'softperf*' {
-            $restored += @(Restore-OptiSoftPerfFromData -Data $data -LogPath $LogPath)
+            $failed += @(Restore-OptiSoftPerfFromData -Data $data -LogPath $LogPath)
+            # Older versions could not read the boost mode, which Windows hides.
+            if ($kind -eq 'softperf-os' -and -not $data.scheme -and $null -eq $data.boostModeAc) { $missing += 'boostModeAc' }
         }
         'softoc*' {
-            if (Get-Command Restore-OptiSoftOcFromData -ErrorAction SilentlyContinue) {
-                $restored += @(Restore-OptiSoftOcFromData -Data $data -LogPath $LogPath)
-            }
+            $failed += @(Restore-OptiSoftOcFromData -Data $data -LogPath $LogPath)
         }
         'startup*' {
             if (-not (Test-OptiUndoStartupData -Data $data)) {
                 return @{ Success = $false; Message = "Snapshot refusé: $Id"; Restored = @(); Id = $Id }
             }
             if ($data.hive -and $data.name -and $null -ne $data.command) {
-                try {
-                    Set-OptiRunValue -Hive ([string]$data.hive) -Name ([string]$data.name) -Command ([string]$data.command)
-                    $restored += "startup:$($data.name)"
-                } catch {
-                    Write-OptiLog -Message ("Undo startup fail: {0}" -f $_.Exception.Message) -LogPath $LogPath -Level WARN
+                if ($data.values) {
+                    $spec = @{ id = 'run'; path = [string]$data.hive; name = [string]$data.name }
+                    if (@(Restore-OptiRegSnapshot -Specs @($spec) -Values $data.values).Count) { $failed += "Run\$($data.name)" }
+                } else {
+                    try {
+                        Set-OptiRunValue -Hive ([string]$data.hive) -Name ([string]$data.name) -Command ([string]$data.command)
+                    } catch {
+                        $failed += "Run\$($data.name)"
+                        Write-OptiLog -Message ("Undo startup fail: {0}" -f $_.Exception.Message) -LogPath $LogPath -Level WARN
+                    }
                 }
             }
             if ($data.folderFile -and $data.folderDest) {
+                $src = [string]$data.folderFile
+                $dest = [string]$data.folderDest
                 try {
-                    $src = [string]$data.folderFile
-                    $dest = [string]$data.folderDest
                     if ((Test-Path -LiteralPath $src) -and -not (Test-Path -LiteralPath $dest)) {
                         Move-Item -LiteralPath $src -Destination $dest -Force -ErrorAction Stop
-                        $restored += 'startupFolder'
                     }
                 } catch { }
+                if ((Test-Path -LiteralPath $src) -or -not (Test-Path -LiteralPath $dest)) { $failed += [IO.Path]::GetFileName($dest) }
             }
         }
         'priority-mmcs*' {
             $path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
-            $games = Join-Path $path 'Tasks\Games'
-            if ($null -ne $data.SystemResponsiveness) {
-                try {
-                    if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
-                    Set-ItemProperty -Path $path -Name 'SystemResponsiveness' -Value ([int]$data.SystemResponsiveness) -Type DWord -ErrorAction Stop
-                    $restored += 'SystemResponsiveness'
-                } catch {
-                    Write-OptiLog -Message ("Undo MMCS fail: {0}" -f $_.Exception.Message) -LogPath $LogPath -Level WARN
-                }
-            }
-            try {
-                if (-not (Test-Path $games)) { New-Item -Path $games -Force | Out-Null }
-                if ($null -ne $data.GamesGpuPriority) {
-                    Set-ItemProperty -Path $games -Name 'GPU Priority' -Value ([int]$data.GamesGpuPriority) -Type DWord -ErrorAction SilentlyContinue
-                    $restored += 'GamesGpuPriority'
-                }
-                if ($null -ne $data.GamesPriority) {
-                    Set-ItemProperty -Path $games -Name 'Priority' -Value ([int]$data.GamesPriority) -Type DWord -ErrorAction SilentlyContinue
-                    $restored += 'GamesPriority'
-                }
-                if ($null -ne $data.GamesScheduling -and [string]$data.GamesScheduling -ne '') {
-                    Set-ItemProperty -Path $games -Name 'Scheduling Category' -Value ([string]$data.GamesScheduling) -ErrorAction SilentlyContinue
-                    $restored += 'GamesScheduling'
-                }
-            } catch {
-                Write-OptiLog -Message ("Undo MMCS Games fail: {0}" -f $_.Exception.Message) -LogPath $LogPath -Level WARN
+            $games = "$path\Tasks\Games"
+            foreach ($v in @(
+                    @($path, 'SystemResponsiveness', $data.SystemResponsiveness, 'DWord'),
+                    @($games, 'GPU Priority', $data.GamesGpuPriority, 'DWord'),
+                    @($games, 'Priority', $data.GamesPriority, 'DWord'),
+                    @($games, 'Scheduling Category', $data.GamesScheduling, 'String'))) {
+                if ($null -eq $v[2] -or [string]$v[2] -eq '') { continue }
+                if (-not (Set-OptiUndoValue -Path $v[0] -Name $v[1] -Value $v[2] -Kind $v[3])) { $failed += $v[1] }
             }
         }
         default {
@@ -347,6 +367,36 @@ function Invoke-OptiUndo {
         }
     }
 
-    Write-OptiLog -Message ("Undo ${Id}: {0}" -f ($restored -join ', ')) -LogPath $LogPath -Level OK
-    return @{ Success = $true; Message = "Annulation appliquée"; Restored = $restored; Id = $Id }
+    if ($failed.Count -gt 0) {
+        $list = $failed -join ', '
+        Write-OptiLog -Message ("Undo ${Id} incomplete: {0}" -f $list) -LogPath $LogPath -Level WARN
+        return @{
+            Success   = $false
+            Message   = "Undo incomplete, not restored: $list"
+            MessageFr = "Annulation incomplète, non remis : $list"
+            Failed    = $failed
+            Id        = $Id
+        }
+    }
+    Write-OptiLog -Message "Undo ${Id}" -LogPath $LogPath -Level OK
+    if ($oldDns) {
+        return @{
+            Success   = $true
+            Partial   = $true
+            Message   = "Undo applied: DNS set back to automatic (this older entry had not recorded your servers)"
+            MessageFr = "Annulation appliquée : DNS remis en automatique (cette ancienne entrée n'avait pas enregistré vos serveurs)"
+            Id        = $Id
+        }
+    }
+    if ($missing.Count -gt 0) {
+        $list = $missing -join ', '
+        return @{
+            Success   = $true
+            Partial   = $true
+            Message   = "Undo applied, except $list (this older entry had not recorded it)"
+            MessageFr = "Annulation appliquée, sauf $list (cette ancienne entrée ne l'avait pas enregistré)"
+            Id        = $Id
+        }
+    }
+    return @{ Success = $true; Message = "Annulation appliquée"; Id = $Id }
 }

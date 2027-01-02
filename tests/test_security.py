@@ -187,7 +187,7 @@ function Global:Add-SandboxCall([string]$What) { [void]$Global:SandboxCalls.Add(
 foreach ($name in @('Stop-Service', 'Set-Service', 'Start-Service', 'Restart-Service', 'Set-ItemProperty',
                     'New-ItemProperty', 'Remove-ItemProperty', 'Rename-ItemProperty', 'Move-Item',
                     'Copy-Item', 'Checkpoint-Computer', 'Start-Process', 'Enable-ComputerRestore',
-                    'Disable-ComputerRestore', 'Set-NetAdapterAdvancedProperty', 'Set-MpPreference',
+                    'Disable-ComputerRestore', 'Set-NetAdapterAdvancedProperty', 'Set-MpPreference', 'Set-DnsClientServerAddress',
                     'powercfg', 'powercfg.exe', 'reg', 'reg.exe', 'sc', 'sc.exe', 'bcdedit', 'bcdedit.exe',
                     'netsh', 'netsh.exe', 'nvidia-smi', 'nvidia-smi.exe', 'schtasks', 'schtasks.exe')) {
     Set-Item -Path ("function:global:" + $name) -Value ([scriptblock]::Create("Add-SandboxCall '$name'"))
@@ -213,6 +213,13 @@ function Global:Remove-Item {
     }
     Microsoft.PowerShell.Management\Remove-Item -LiteralPath $full -Recurse:$Recurse -Force:$Force
 }
+# The modules write the registry through .NET: reads go to an absent test key, writes are refused.
+$Global:RealOpenOptiRegKey = ${function:Open-OptiRegKey}
+function Global:Get-OptiRegLocation {
+    param([string]$Path)
+    return @{ Root = [Microsoft.Win32.Registry]::CurrentUser; Sub = ('Software\_EssaiSoftTunes\absent\' + ($Path -replace ':', '')) }
+}
+function Global:Open-OptiRegKey { Add-SandboxCall 'Open-OptiRegKey'; throw 'sandbox: no registry write' }
 function Global:Test-OptiAdmin { return $false }
 function Global:Get-OptiUndoKey { return $null }
 function Global:Get-OptiRunKeyHandle { Add-SandboxCall 'Get-OptiRunKeyHandle'; throw 'sandbox: no real Run key' }

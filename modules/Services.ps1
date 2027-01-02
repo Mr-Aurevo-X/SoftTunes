@@ -53,6 +53,44 @@ function Get-OptiGamingServices {
     return $items
 }
 
+function Get-OptiServiceSpec {
+    # Delayed start is not in Get-Service: read and put back as it is in the service key.
+    param([string]$Name)
+    return @{ id = 'DelayedAutostart'; path = "HKLM:\SYSTEM\CurrentControlSet\Services\$Name"; name = 'DelayedAutostart' }
+}
+
+function Restore-OptiService {
+    <# Start type, delayed start, state and the dependents that were running; then read again. #>
+    param($Saved)
+    $name = [string]$Saved.Name
+    $type = [string]$Saved.StartType
+    $status = [string]$Saved.Status
+    try {
+        # A disabled service cannot be started: open it first when it was running.
+        $first = if ($type -eq 'Disabled' -and $status -eq 'Running') { 'Manual' } else { $type }
+        Set-Service -Name $name -StartupType $first -ErrorAction Stop
+        $now = Get-Service -Name $name -ErrorAction Stop
+        if ($status -eq 'Running' -and [string]$now.Status -ne 'Running') { Start-Service -Name $name -ErrorAction Stop }
+        if ($status -eq 'Stopped' -and [string]$now.Status -ne 'Stopped') { Stop-Service -Name $name -Force -ErrorAction Stop }
+        if ($first -ne $type) { Set-Service -Name $name -StartupType $type -ErrorAction Stop }
+        $late = @()
+        if ($Saved.values) { $late = @(Restore-OptiRegSnapshot -Specs @(Get-OptiServiceSpec -Name $name) -Values $Saved.values) }
+
+        # Only services that really depend on this one are started.
+        $dependents = @((Get-Service -Name $name -ErrorAction Stop).DependentServices | ForEach-Object { [string]$_.Name })
+        $wanted = @($Saved.Dependents | Where-Object { $dependents -contains $_ })
+        foreach ($d in $wanted) {
+            if ([string](Get-Service -Name $d -ErrorAction Stop).Status -ne 'Running') { Start-Service -Name $d -ErrorAction Stop }
+        }
+
+        $now = Get-Service -Name $name -ErrorAction Stop
+        if ($late.Count -or [string]$now.StartType -ne $type) { return $false }
+        if (@('Running', 'Stopped') -contains $status -and [string]$now.Status -ne $status) { return $false }
+        foreach ($d in $wanted) { if ([string](Get-Service -Name $d).Status -ne 'Running') { return $false } }
+        return $true
+    } catch { return $false }
+}
+
 function Set-OptiGamingServices {
     param(
         [string[]]$DisableNames,
@@ -74,7 +112,24 @@ function Set-OptiGamingServices {
         }
         try {
             $svc = Get-Service -Name $n -ErrorAction Stop
-            $snapshot += @{ Name = $svc.Name; Status = [string]$svc.Status; StartType = [string]$svc.StartType }
+            $snapshot += @{
+                Name       = $svc.Name
+                Status     = [string]$svc.Status
+                StartType  = [string]$svc.StartType
+                Dependents = @($svc.DependentServices | Where-Object { [string]$_.Status -eq 'Running' } | ForEach-Object { [string]$_.Name })
+                values     = Get-OptiRegSnapshot -Specs @(Get-OptiServiceSpec -Name $svc.Name)
+            }
+        } catch {
+            $skipped += @{ Name = $n; Reason = $_.Exception.Message }
+        }
+    }
+    # Saved before the first change.
+    if ($snapshot.Count -gt 0) {
+        $null = New-OptiUndoSnapshot -Name 'services' -Data @{ services = $snapshot }
+    }
+    foreach ($s in $snapshot) {
+        $n = $s.Name
+        try {
             Stop-Service -Name $n -Force -ErrorAction SilentlyContinue
             Set-Service -Name $n -StartupType Manual -ErrorAction SilentlyContinue
             $changed += $n
@@ -82,9 +137,6 @@ function Set-OptiGamingServices {
         } catch {
             $skipped += @{ Name = $n; Reason = $_.Exception.Message }
         }
-    }
-    if ($snapshot.Count -gt 0) {
-        $null = New-OptiUndoSnapshot -Name 'services' -Data @{ services = $snapshot }
     }
     return @{
         Success = $true

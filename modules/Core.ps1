@@ -74,6 +74,121 @@ function Get-OptiListLines {
         Where-Object { $_ -and $_ -notmatch '^\s*#' }
 }
 
+# Registry. Never New-Item -Force on a key: when it exists, it is deleted and created
+# again, and all its values and subkeys are lost.
+
+function Get-OptiRegLocation {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    if ($Path -match '^HKCU:\\(.+)$') { return @{ Root = [Microsoft.Win32.Registry]::CurrentUser; Sub = $Matches[1] } }
+    if ($Path -match '^HKLM:\\(.+)$') { return @{ Root = [Microsoft.Win32.Registry]::LocalMachine; Sub = $Matches[1] } }
+    throw "Registry path refused: $Path"
+}
+
+function Open-OptiRegKey {
+    <# The one way to create a key: an existing key is opened as it is. The caller closes it. #>
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $loc = Get-OptiRegLocation -Path $Path
+    return $loc.Root.CreateSubKey($loc.Sub)
+}
+
+function Set-OptiRegValue {
+    param([string]$Path, [string]$Name, $Value, [string]$Kind = 'DWord')
+    try {
+        # Plain assignments: an array returned by a pipeline or a switch loses its type.
+        if ($Kind -eq 'DWord') { $typed = [int]$Value }
+        elseif ($Kind -eq 'QWord') { $typed = [long]$Value }
+        elseif ($Kind -eq 'MultiString') { $typed = [string[]]@($Value) }
+        elseif ($Kind -eq 'String' -or $Kind -eq 'ExpandString') { $typed = [string]$Value }
+        else { $typed = [byte[]]@($Value | Where-Object { $null -ne $_ }) }
+        $key = Open-OptiRegKey -Path $Path
+        try { $key.SetValue($Name, $typed, [Microsoft.Win32.RegistryValueKind]$Kind) } finally { $key.Close() }
+        return $true
+    } catch { return $false }
+}
+
+function Get-OptiRegState {
+    <# Exact state of one value: present or not, type, raw data, and how many keys of its path are missing. #>
+    param([string]$Path, [string]$Name)
+    $loc = Get-OptiRegLocation -Path $Path
+    $key = $loc.Root.OpenSubKey($loc.Sub)
+    if (-not $key) {
+        $missing = 0
+        $sub = $loc.Sub
+        while ($sub) {
+            $parent = $loc.Root.OpenSubKey($sub)
+            if ($parent) { $parent.Close(); break }
+            $missing++
+            $sub = $sub -replace '\\?[^\\]+$', ''
+        }
+        return @{ exists = $false; missingKeys = $missing }
+    }
+    try {
+        if ($key.GetValueNames() -notcontains $Name) { return @{ exists = $false; missingKeys = 0 } }
+        return @{
+            exists      = $true
+            missingKeys = 0
+            kind        = [string]$key.GetValueKind($Name)
+            value       = $key.GetValue($Name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        }
+    } finally { $key.Close() }
+}
+
+function Test-OptiRegState {
+    param([string]$Path, [string]$Name, $State)
+    try { $now = Get-OptiRegState -Path $Path -Name $Name } catch { return $false }
+    if (-not $State.exists) { return (-not $now.exists) }
+    return ($now.exists -and $now.kind -eq [string]$State.kind -and (@($now.value) -join "`0") -ceq (@($State.value) -join "`0"))
+}
+
+function Get-OptiRegSnapshot {
+    <# State of the listed values before a change. A spec is @{ id; path; name }. #>
+    param([object[]]$Specs)
+    $values = @{}
+    foreach ($s in $Specs) { $values[$s.id] = Get-OptiRegState -Path $s.path -Name $s.name }
+    return $values
+}
+
+function Restore-OptiRegSnapshot {
+    <#
+      Puts each value back (or removes it), removes the keys the change had created while
+      they hold nothing else, then reads everything again. Returns the ids not as before.
+      Paths come from the specs of the code, never from the entry.
+    #>
+    param([object[]]$Specs, $Values)
+    $saved = @($Specs | Where-Object { $null -ne $Values.($_.id) })
+    foreach ($s in $saved) {
+        $state = $Values.($s.id)
+        if ($state.exists) {
+            $null = Set-OptiRegValue -Path $s.path -Name $s.name -Value $state.value -Kind ([string]$state.kind)
+            continue
+        }
+        try {
+            $loc = Get-OptiRegLocation -Path $s.path
+            $key = $loc.Root.OpenSubKey($loc.Sub, $true)
+            if ($key) { try { $key.DeleteValue($s.name, $false) } finally { $key.Close() } }
+        } catch { }
+    }
+    foreach ($s in $saved) {
+        try {
+            $loc = Get-OptiRegLocation -Path $s.path
+            $sub = $loc.Sub
+            for ($i = 0; $i -lt [int]$Values.($s.id).missingKeys -and $sub; $i++) {
+                $key = $loc.Root.OpenSubKey($sub)
+                if ($key) {
+                    $empty = ($key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0)
+                    $key.Close()
+                    if (-not $empty) { break }
+                    $loc.Root.DeleteSubKey($sub, $false)
+                }
+                $sub = $sub -replace '\\?[^\\]+$', ''
+            }
+        } catch { }
+    }
+    foreach ($s in $saved) {
+        if (-not (Test-OptiRegState -Path $s.path -Name $s.name -State $Values.($s.id))) { $s.id }
+    }
+}
+
 function Get-OptiUserProfileDir {
     $profileDir = [Environment]::GetFolderPath('UserProfile')
     if (-not $profileDir) { return $null }
