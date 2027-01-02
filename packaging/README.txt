@@ -26,8 +26,8 @@ PawnIO (optional: CPU temperatures through LibreHardwareMonitor):
     winget install -e --id namazso.PawnIO
 
 SoftTunes changes Windows settings (power plan, Game Mode, services, startup
-items, DNS, NVIDIA limits). Each change is recorded and can be undone from the
-History page. It promises no FPS gain.
+items, DNS, NVIDIA limits). The History page can undo most settings, not all;
+files deleted by the cleanup do not come back. It promises no FPS gain.
 
 Source code, help and releases: https://github.com/MrAurevo/SoftTunes
 

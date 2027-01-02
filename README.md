@@ -17,12 +17,12 @@ SoftTunes changes Windows settings, never your games. Frame rates depend on the 
 | Power plan, Game Mode, lighter desktop effects | Promise +XXX FPS |
 | Close overlays for the session (opt-in) | Undervolt or overclock beyond the card's limits |
 | Measure FPS and frame times (PresentMon) | Download or install updates by itself |
-| Record every change so it can be undone | Touch in-game graphics settings |
+| Keep an undo journal (most settings, not all) | Touch in-game graphics settings |
 
 - **Session**: choose what is applied before you play: power plan, Game Mode and Game Bar / DVR, desktop visual effects, overlays to close. Optional restore point first.
 - **Caches**: scan and clean temporary files and shader / game caches.
 - **FPS**: an always-on-top HUD with FPS and frame times from Intel PresentMon, with color presets; CPU / GPU / RAM readings from LibreHardwareMonitor.
-- **History**: past sessions, and the undo journal: each change can be undone from there.
+- **History**: past sessions, and the undo journal: most settings can be undone from there, not all; files deleted by the cleanup do not come back.
 - **Expert pages**: DNS presets and DNS flush; NVIDIA power limit and bounded clock locks through `nvidia-smi`; AMD GPU detection and a shortcut to AMD Software; Windows background services and startup items.
 - FR | EN switch, optional update check (a banner when a newer release exists, nothing is downloaded).
 
@@ -100,7 +100,7 @@ SoftTunes is free software under the GNU General Public License, version 3 or la
 
 Versions 2.0.8 and earlier were released under the PolyForm Noncommercial License 1.0.0 and stay under that licence.
 
-SoftTunes is provided as is, without warranty of any kind. It changes Windows settings at your own risk; every change it records can be undone from the History page.
+SoftTunes is provided as is, without warranty of any kind. It changes Windows settings at your own risk; most of them, not all, can be undone from the History page.
 
 ---
 
